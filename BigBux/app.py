@@ -54,6 +54,26 @@ p,li{line-height:1.7}
 """
 st.markdown(CSS, unsafe_allow_html=True)
 
+# High-contrast neon-glass override (kept after the base stylesheet)
+st.markdown("""
+<style>
+html,body,[data-testid="stAppViewContainer"],[data-testid="stApp"],.stApp,
+[data-testid="stMain"],[data-testid="stMainBlockContainer"]{
+ background-color:#070b14!important;color:#f4f7ff!important;
+}
+[data-testid="stAppViewContainer"]{
+ background-image:radial-gradient(ellipse at 78% 2%,rgba(107,231,255,.19),transparent 34%),
+ radial-gradient(ellipse at 8% 18%,rgba(139,124,255,.18),transparent 35%)!important;
+}
+.hero{background:linear-gradient(120deg,rgba(216,255,95,.16),rgba(24,42,65,.96) 42%,rgba(9,16,29,.98))!important;
+ border:1px solid rgba(216,255,95,.42)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 26px 80px rgba(0,0,0,.55)!important}
+div[data-testid="stMetric"]{background:linear-gradient(145deg,#1a2940,#0d1422)!important;border:1px solid rgba(107,231,255,.24)!important}
+div[data-testid="stMetricValue"]{color:#6be7ff!important}
+.stButton>button[kind="primary"],.stFormSubmitButton>button{background:linear-gradient(115deg,#d8ff5f,#b6f36c)!important;color:#10180a!important}
+.card{background:linear-gradient(145deg,rgba(27,43,67,.95),rgba(10,16,28,.98))!important;border:1px solid rgba(183,207,255,.17)!important}
+</style>
+""",unsafe_allow_html=True)
+
 def get_config():
     try:
         url = st.secrets.get("SUPABASE_URL", "")
