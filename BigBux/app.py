@@ -8,26 +8,46 @@ st.set_page_config(page_title="BIG BUX", page_icon="💸", layout="wide", initia
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-:root { --gold:#e7c46b; --gold2:#b99137; --ink:#0c0d10; --panel:#15171c; --muted:#9297a2; }
-.stApp { background:radial-gradient(ellipse at 80% 0%, #292316 0%, #111216 40%, #0c0d10 78%); color:#f4f2eb; }
-html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
-h1,h2,h3,.brand { font-family:'Space Grotesk',sans-serif !important; }
-.block-container { max-width:1250px; padding-top:2rem; }
-.brand { font-size:2rem; font-weight:700; letter-spacing:.12em; color:var(--gold); }
-.brand span { color:#fff; }
-.hero { border:1px solid #3c3422; background:linear-gradient(135deg,rgba(231,196,107,.12),rgba(20,21,25,.92)); padding:26px 30px; border-radius:20px; }
-.eyebrow { color:var(--gold); letter-spacing:.15em; font-size:.75rem; font-weight:700; }
-.balance { font-family:'Space Grotesk'; font-size:clamp(2.5rem,5vw,4.4rem); line-height:1.1; font-weight:700; color:#f4d88b; margin:8px 0; }
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root { --gold:#f1cf75; --gold2:#b58a35; --ink:#090a0d; --panel:#12141a; --panel2:#191b22; --line:rgba(255,255,255,.075); --muted:#9398a5; --text:#f4f2ec; }
+.stApp { background:radial-gradient(ellipse at 82% -12%,rgba(191,145,54,.18),transparent 38%),radial-gradient(ellipse at 0% 45%,rgba(90,72,35,.10),transparent 35%),#090a0d; color:var(--text); }
+html,body,[class*="css"] { font-family:'DM Sans',sans-serif; }
+h1,h2,h3,h4,.brand,.balance { font-family:'Space Grotesk',sans-serif !important; letter-spacing:-.035em; }
+.block-container { max-width:1440px; padding-top:1.55rem; padding-bottom:3rem; }
+header[data-testid="stHeader"] { background:rgba(9,10,13,.65); }
+.brand { font-size:1.65rem; font-weight:700; letter-spacing:.14em; color:var(--gold); line-height:1.1; margin-bottom:.4rem; }
+.brand span { color:#f7f7f4; }
+.hero { position:relative; overflow:hidden; border:1px solid rgba(241,207,117,.22); background:linear-gradient(120deg,rgba(241,207,117,.12),rgba(22,23,28,.96) 58%,rgba(16,17,21,.98)); padding:clamp(24px,4vw,42px); border-radius:24px; box-shadow:0 20px 65px rgba(0,0,0,.24); }
+.hero:after { content:""; position:absolute; width:260px; height:260px; right:-85px; top:-100px; border-radius:50%; border:1px solid rgba(241,207,117,.13); box-shadow:0 0 0 28px rgba(241,207,117,.025),0 0 0 58px rgba(241,207,117,.02); pointer-events:none; }
+.eyebrow { color:var(--gold); letter-spacing:.17em; font-size:.69rem; font-weight:700; text-transform:uppercase; }
+.balance { font-size:clamp(2.4rem,5.5vw,4.5rem); line-height:1.06; font-weight:700; color:#f5d98d; margin:12px 0 10px; text-shadow:0 0 34px rgba(241,207,117,.08); }
 .subtle { color:var(--muted); }
-.card { border:1px solid #292b31; background:rgba(21,23,28,.88); border-radius:16px; padding:18px; height:100%; }
+.card { border:1px solid var(--line); background:linear-gradient(145deg,rgba(24,26,33,.94),rgba(15,16,20,.94)); border-radius:18px; padding:20px; height:100%; box-shadow:0 10px 35px rgba(0,0,0,.12); }
 .game-icon { font-size:1.8rem; }
-div[data-testid="stMetric"] { background:#15171c; border:1px solid #292b31; padding:15px 18px; border-radius:14px; }
-.stButton>button[kind="primary"] { background:linear-gradient(135deg,#e7c46b,#b99137); color:#141414; border:0; font-weight:700; }
-.stButton>button { border-radius:10px; }
-section[data-testid="stSidebar"] { background:#101115; border-right:1px solid #292b31; }
-.smallcaps { color:#a7a9b0; font-size:.75rem; letter-spacing:.1em; }
-div[data-testid="stDataFrame"] { border:1px solid #292b31; border-radius:12px; }
+div[data-testid="stMetric"] { background:linear-gradient(145deg,#171920,#111217); border:1px solid var(--line); padding:17px 20px; border-radius:16px; box-shadow:0 8px 26px rgba(0,0,0,.12); }
+div[data-testid="stMetricLabel"] { color:#a7aab3; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
+div[data-testid="stMetricValue"] { font-family:'Space Grotesk',sans-serif; font-weight:700; color:#f3d88e; }
+.stButton>button[kind="primary"],button[kind="primary"],.stFormSubmitButton>button { background:linear-gradient(135deg,#f3d783,#c49a42) !important; color:#16130b !important; border:1px solid rgba(255,255,255,.13) !important; font-weight:700 !important; box-shadow:0 5px 20px rgba(196,154,66,.12); }
+.stButton>button[kind="primary"]:hover,.stFormSubmitButton>button:hover { filter:brightness(1.08); transform:translateY(-1px); }
+.stButton>button,button { border-radius:11px !important; transition:all .16s ease; }
+section[data-testid="stSidebar"] { background:linear-gradient(180deg,#101116,#0b0c10); border-right:1px solid var(--line); }
+section[data-testid="stSidebar"] .block-container { padding-top:1.4rem; }
+section[data-testid="stSidebar"] div[role="radiogroup"] label { padding:9px 12px; border-radius:10px; transition:background .15s; }
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover { background:rgba(241,207,117,.08); }
+section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"] { background:rgba(241,207,117,.12); border:1px solid rgba(241,207,117,.18); }
+.smallcaps { color:#a7a9b0; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; }
+div[data-testid="stDataFrame"],div[data-testid="stTable"] { border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+div[data-testid="stTextInput"] input,div[data-testid="stNumberInput"] input,div[data-testid="stTextArea"] textarea { background:#171920 !important; border:1px solid #2b2e37 !important; border-radius:11px !important; color:#f4f2ec !important; }
+div[data-testid="stTextInput"] input:focus,div[data-testid="stNumberInput"] input:focus { border-color:rgba(241,207,117,.55) !important; box-shadow:0 0 0 1px rgba(241,207,117,.15) !important; }
+div[data-testid="stSelectbox"] div[data-baseweb="select"]>div,div[data-testid="stMultiSelect"] div[data-baseweb="select"]>div { background:#171920; border-color:#2b2e37; border-radius:11px; }
+div[data-testid="stTabs"] button[role="tab"] { color:#a9abb4; font-weight:600; }
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] { color:var(--gold); border-bottom-color:var(--gold); }
+div[data-testid="stAlert"] { border-radius:13px; }
+hr { border-color:var(--line) !important; }
+h1 { font-size:2.15rem !important; }
+h2 { font-size:1.55rem !important; }
+h3 { font-size:1.22rem !important; }
+p,li { line-height:1.65; }
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
