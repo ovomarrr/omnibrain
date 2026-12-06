@@ -92,7 +92,8 @@ create policy "memberships group read" on public.memberships for select to authe
 drop policy if exists "accounts group read" on public.accounts;
 create policy "accounts group read" on public.accounts for select to authenticated using(public.is_group_member(group_id));
 drop policy if exists "transactions self read" on public.transactions;
-create policy "transactions self read" on public.transactions for select to authenticated using(user_id=auth.uid() and public.is_group_member(group_id));\ndrop policy if exists "transactions group read" on public.transactions;\ncreate policy "transactions group read" on public.transactions for select to authenticated using(public.is_group_member(group_id));
+drop policy if exists "transactions group read" on public.transactions;
+create policy "transactions group read" on public.transactions for select to authenticated using(public.is_group_member(group_id));
 drop policy if exists "predictions group read" on public.predictions;
 create policy "predictions group read" on public.predictions for select to authenticated using(public.is_group_member(group_id));
 drop policy if exists "rounds group read" on public.game_rounds;
