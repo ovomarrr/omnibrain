@@ -13,7 +13,7 @@ create table if not exists public.groups (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   owner_id uuid not null references auth.users(id) on delete cascade,
-  invite_code text not null unique default upper(substr(encode(gen_random_bytes(8),'hex'),1,8)),
+  invite_code text not null unique default upper(substr(replace(gen_random_uuid()::text,'-',''),1,8)),
   created_at timestamptz not null default now()
 );
 create table if not exists public.memberships (
@@ -119,7 +119,7 @@ begin
   if auth.uid() is null then raise exception 'Sign in required'; end if;
   if exists(select 1 from memberships where user_id=auth.uid()) then raise exception 'You already belong to a group'; end if;
   if length(trim(p_name))<2 then raise exception 'Group name is too short'; end if;
-  inv:=upper(substr(encode(gen_random_bytes(6),'hex'),1,8));
+  inv:=upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
   insert into groups(name,owner_id,invite_code) values(trim(p_name),auth.uid(),inv) returning id into gid;
   insert into memberships(group_id,user_id,role) values(gid,auth.uid(),'owner');
   insert into accounts(group_id,user_id,checking) values(gid,auth.uid(),10000);
