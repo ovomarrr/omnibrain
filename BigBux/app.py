@@ -8,46 +8,47 @@ st.set_page_config(page_title="BIG BUX", page_icon="💸", layout="wide", initia
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-:root { --gold:#f1cf75; --gold2:#b58a35; --ink:#090a0d; --panel:#12141a; --panel2:#191b22; --line:rgba(255,255,255,.075); --muted:#9398a5; --text:#f4f2ec; }
-.stApp { background:radial-gradient(ellipse at 82% -12%,rgba(191,145,54,.18),transparent 38%),radial-gradient(ellipse at 0% 45%,rgba(90,72,35,.10),transparent 35%),#090a0d; color:var(--text); }
-html,body,[class*="css"] { font-family:'DM Sans',sans-serif; }
-h1,h2,h3,h4,.brand,.balance { font-family:'Space Grotesk',sans-serif !important; letter-spacing:-.035em; }
-.block-container { max-width:1440px; padding-top:1.55rem; padding-bottom:3rem; }
-header[data-testid="stHeader"] { background:rgba(9,10,13,.65); }
-.brand { font-size:1.65rem; font-weight:700; letter-spacing:.14em; color:var(--gold); line-height:1.1; margin-bottom:.4rem; }
-.brand span { color:#f7f7f4; }
-.hero { position:relative; overflow:hidden; border:1px solid rgba(241,207,117,.22); background:linear-gradient(120deg,rgba(241,207,117,.12),rgba(22,23,28,.96) 58%,rgba(16,17,21,.98)); padding:clamp(24px,4vw,42px); border-radius:24px; box-shadow:0 20px 65px rgba(0,0,0,.24); }
-.hero:after { content:""; position:absolute; width:260px; height:260px; right:-85px; top:-100px; border-radius:50%; border:1px solid rgba(241,207,117,.13); box-shadow:0 0 0 28px rgba(241,207,117,.025),0 0 0 58px rgba(241,207,117,.02); pointer-events:none; }
-.eyebrow { color:var(--gold); letter-spacing:.17em; font-size:.69rem; font-weight:700; text-transform:uppercase; }
-.balance { font-size:clamp(2.4rem,5.5vw,4.5rem); line-height:1.06; font-weight:700; color:#f5d98d; margin:12px 0 10px; text-shadow:0 0 34px rgba(241,207,117,.08); }
-.subtle { color:var(--muted); }
-.card { border:1px solid var(--line); background:linear-gradient(145deg,rgba(24,26,33,.94),rgba(15,16,20,.94)); border-radius:18px; padding:20px; height:100%; box-shadow:0 10px 35px rgba(0,0,0,.12); }
-.game-icon { font-size:1.8rem; }
-div[data-testid="stMetric"] { background:linear-gradient(145deg,#171920,#111217); border:1px solid var(--line); padding:17px 20px; border-radius:16px; box-shadow:0 8px 26px rgba(0,0,0,.12); }
-div[data-testid="stMetricLabel"] { color:#a7aab3; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
-div[data-testid="stMetricValue"] { font-family:'Space Grotesk',sans-serif; font-weight:700; color:#f3d88e; }
-.stButton>button[kind="primary"],button[kind="primary"],.stFormSubmitButton>button { background:linear-gradient(135deg,#f3d783,#c49a42) !important; color:#16130b !important; border:1px solid rgba(255,255,255,.13) !important; font-weight:700 !important; box-shadow:0 5px 20px rgba(196,154,66,.12); }
-.stButton>button[kind="primary"]:hover,.stFormSubmitButton>button:hover { filter:brightness(1.08); transform:translateY(-1px); }
-.stButton>button,button { border-radius:11px !important; transition:all .16s ease; }
-section[data-testid="stSidebar"] { background:linear-gradient(180deg,#101116,#0b0c10); border-right:1px solid var(--line); }
-section[data-testid="stSidebar"] .block-container { padding-top:1.4rem; }
-section[data-testid="stSidebar"] div[role="radiogroup"] label { padding:9px 12px; border-radius:10px; transition:background .15s; }
-section[data-testid="stSidebar"] div[role="radiogroup"] label:hover { background:rgba(241,207,117,.08); }
-section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"] { background:rgba(241,207,117,.12); border:1px solid rgba(241,207,117,.18); }
-.smallcaps { color:#a7a9b0; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; }
-div[data-testid="stDataFrame"],div[data-testid="stTable"] { border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-div[data-testid="stTextInput"] input,div[data-testid="stNumberInput"] input,div[data-testid="stTextArea"] textarea { background:#171920 !important; border:1px solid #2b2e37 !important; border-radius:11px !important; color:#f4f2ec !important; }
-div[data-testid="stTextInput"] input:focus,div[data-testid="stNumberInput"] input:focus { border-color:rgba(241,207,117,.55) !important; box-shadow:0 0 0 1px rgba(241,207,117,.15) !important; }
-div[data-testid="stSelectbox"] div[data-baseweb="select"]>div,div[data-testid="stMultiSelect"] div[data-baseweb="select"]>div { background:#171920; border-color:#2b2e37; border-radius:11px; }
-div[data-testid="stTabs"] button[role="tab"] { color:#a9abb4; font-weight:600; }
-div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] { color:var(--gold); border-bottom-color:var(--gold); }
-div[data-testid="stAlert"] { border-radius:13px; }
-hr { border-color:var(--line) !important; }
-h1 { font-size:2.15rem !important; }
-h2 { font-size:1.55rem !important; }
-h3 { font-size:1.22rem !important; }
-p,li { line-height:1.65; }
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#070b14;--glass:rgba(18,25,40,.78);--line:rgba(183,207,255,.12);--txt:#f4f7ff;--muted:#8e9bb5;--lime:#d8ff5f;--cyan:#6be7ff;--violet:#8b7cff}
+.stApp{background:radial-gradient(ellipse at 82% 0%,rgba(107,231,255,.13),transparent 32%),radial-gradient(ellipse at 8% 22%,rgba(139,124,255,.14),transparent 35%),radial-gradient(ellipse at 48% 100%,rgba(216,255,95,.055),transparent 35%),var(--bg);color:var(--txt)}
+html,body,[class*="css"]{font-family:'Manrope',sans-serif}
+h1,h2,h3,h4,.brand,.balance{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.04em}
+.block-container{max-width:1480px;padding-top:1.3rem;padding-bottom:3.4rem}
+header[data-testid="stHeader"]{background:rgba(7,11,20,.72);backdrop-filter:blur(18px)}
+.brand{font-size:1.55rem;font-weight:800;letter-spacing:.16em;color:var(--lime);line-height:1.05;margin-bottom:.35rem}
+.brand span{color:#f8fbff}
+.hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(216,255,95,.24);background:linear-gradient(115deg,rgba(216,255,95,.12),rgba(30,44,66,.84) 43%,rgba(13,20,34,.94));padding:clamp(25px,4vw,46px);border-radius:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 24px 75px rgba(0,0,0,.36);backdrop-filter:blur(24px)}
+.hero:before{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:-90px;top:-150px;border-radius:50%;background:radial-gradient(circle,rgba(107,231,255,.24),rgba(139,124,255,.09) 42%,transparent 68%);filter:blur(4px)}
+.hero:after{content:"";position:absolute;z-index:-1;width:220px;height:220px;right:8%;bottom:-170px;border-radius:50%;border:1px solid rgba(216,255,95,.22);box-shadow:0 0 0 24px rgba(216,255,95,.025),0 0 0 48px rgba(216,255,95,.02)}
+.eyebrow{color:var(--lime);letter-spacing:.18em;font-size:.68rem;font-weight:800;text-transform:uppercase}
+.balance{font-size:clamp(2.5rem,5.7vw,4.9rem);line-height:1.02;font-weight:700;color:#f4ffb8;margin:13px 0 10px;text-shadow:0 0 42px rgba(216,255,95,.13)}
+.subtle{color:var(--muted)}
+.card{border:1px solid var(--line);background:linear-gradient(145deg,rgba(25,36,57,.83),rgba(12,18,30,.91));border-radius:22px;padding:22px;height:100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 18px 42px rgba(0,0,0,.19);backdrop-filter:blur(18px);transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);border-color:rgba(107,231,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 52px rgba(0,0,0,.28)}
+.game-icon{font-size:2rem}
+div[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(25,36,57,.92),rgba(12,18,30,.92));border:1px solid var(--line);padding:18px 20px;border-radius:19px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.18)}
+div[data-testid="stMetricLabel"]{color:#9aa9c3;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+div[data-testid="stMetricValue"]{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--cyan)}
+.stButton>button[kind="primary"],button[kind="primary"],.stFormSubmitButton>button{background:linear-gradient(115deg,var(--lime),#b8f56a)!important;color:#10180a!important;border:1px solid rgba(255,255,255,.32)!important;font-weight:800!important;box-shadow:0 7px 25px rgba(216,255,95,.14),inset 0 1px 0 rgba(255,255,255,.5)}
+.stButton>button[kind="primary"]:hover,.stFormSubmitButton>button:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 12px 30px rgba(216,255,95,.22)}
+.stButton>button,button{border-radius:13px!important;transition:all .18s ease}
+.stButton>button:not([kind="primary"]){background:rgba(25,36,57,.65);border:1px solid var(--line);color:#eaf0ff}
+section[data-testid="stSidebar"]{background:linear-gradient(180deg,rgba(12,17,29,.98),rgba(7,11,20,.98));border-right:1px solid var(--line)}
+section[data-testid="stSidebar"] .block-container{padding-top:1.3rem}
+section[data-testid="stSidebar"] div[role="radiogroup"] label{padding:10px 13px;border-radius:13px;transition:all .16s;border:1px solid transparent}
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:rgba(107,231,255,.07);border-color:rgba(107,231,255,.12)}
+section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"]{background:linear-gradient(110deg,rgba(216,255,95,.13),rgba(107,231,255,.06));border-color:rgba(216,255,95,.2)}
+div[data-testid="stDataFrame"],div[data-testid="stTable"]{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+div[data-testid="stTextInput"] input,div[data-testid="stNumberInput"] input,div[data-testid="stTextArea"] textarea{background:rgba(14,21,35,.95)!important;border:1px solid rgba(183,207,255,.14)!important;border-radius:13px!important;color:#f4f7ff!important}
+div[data-testid="stTextInput"] input:focus,div[data-testid="stNumberInput"] input:focus{border-color:rgba(107,231,255,.55)!important;box-shadow:0 0 0 1px rgba(107,231,255,.16)!important}
+div[data-testid="stSelectbox"] div[data-baseweb="select"]>div,div[data-testid="stMultiSelect"] div[data-baseweb="select"]>div{background:#111a2a;border-color:var(--line);border-radius:13px}
+div[data-testid="stTabs"] button[role="tab"]{color:#aab6cc;font-weight:700}
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"]{color:var(--lime);border-bottom-color:var(--lime)}
+div[data-testid="stAlert"]{border-radius:15px}
+hr{border-color:var(--line)!important}
+h1{font-size:2.35rem!important}h2{font-size:1.6rem!important}h3{font-size:1.25rem!important}
+p,li{line-height:1.7}
+@media(max-width:700px){.block-container{padding-left:1rem;padding-right:1rem}.hero{border-radius:22px}.balance{font-size:2.65rem}}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -204,7 +205,7 @@ with st.sidebar:
     st.caption(group.get("name","Private Bux Group"))
     st.markdown(f"**{display_name}**")
     st.caption(f"{fmt(networth)} net worth")
-    page = st.radio("NAVIGATION", ["Dashboard","The Bank","Games","Sportsbook","Competition","Bux Wire","My Profile","Group settings"])
+    page = st.radio("NAVIGATION", ["Dashboard","The Bank","Games","Sportsbook","Competition","Bux Wire","My Profile","Group settings"], key="nav_page")
     st.divider()
     st.caption(f"Invite code: **{group.get('invite_code','—')}**")
     if st.button("Copy invite code"):
@@ -230,18 +231,56 @@ def transaction_table(rows):
     st.dataframe(df[["Time","Type","Amount","Details"]], use_container_width=True, hide_index=True)
 
 if page == "Dashboard":
-    st.markdown(f'<div class="hero"><div class="eyebrow">YOUR TOTAL NET WORTH</div><div class="balance">{fmt(networth)}</div><div class="subtle">Checking {fmt(checking)} &nbsp; · &nbsp; Savings {fmt(savings)}</div></div>', unsafe_allow_html=True)
-    c1,c2,c3 = st.columns(3)
-    c1.metric("Group members", len(leaderboard))
-    c2.metric("Your rank", next((f"#{i+1}" for i,x in enumerate(leaderboard) if x.get("user_id")==uid),"—"))
-    c3.metric("Group", group.get("name","Bux Club"))
-    st.subheader("Top players")
-    for i,row in enumerate(leaderboard[:5]):
-        cols=st.columns([.5,2,1.5])
-        cols[0].write(["🥇","🥈","🥉","4","5"][i])
-        cols[1].write(row.get("display_name","Player"))
-        cols[2].markdown(f"**{fmt(row.get('net_worth',0))}**")
-    st.subheader("Recent bank activity")
+    rank = next((f"#{i+1}" for i,x in enumerate(leaderboard) if x.get("user_id")==uid),"—")
+    st.markdown(f'<div class="hero"><div class="eyebrow">✦ YOUR BUXX PORTFOLIO</div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="balance">{fmt(networth)}</div><span style="border:1px solid rgba(216,255,95,.28);background:rgba(216,255,95,.09);color:#eaff9b;border-radius:999px;padding:7px 12px;font-size:.76rem;font-weight:800">● LIVE BALANCE</span></div><div style="color:#a6b4ca;font-size:.94rem">Your private crew economy. Stack it, save it, climb the board.</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:23px"><span style="background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);padding:9px 13px;border-radius:12px;color:#d7e0f2">◈ Checking&nbsp; <b style="color:#f4ffb8">{fmt(checking)}</b></span><span style="background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);padding:9px 13px;border-radius:12px;color:#d7e0f2">◉ Savings&nbsp; <b style="color:#6be7ff">{fmt(savings)}</b></span></div></div>', unsafe_allow_html=True)
+    st.write("")
+    quick1,quick2,quick3 = st.columns([1,1,1.2],gap="medium")
+    with quick1:
+        if st.button("↗  Open the bank",use_container_width=True):
+            st.session_state["nav_page"]="The Bank"; st.rerun()
+    with quick2:
+        if st.button("⚡  Play a game",use_container_width=True):
+            st.session_state["nav_page"]="Games"; st.rerun()
+    with quick3:
+        if st.button("⌁  View the leaderboard",use_container_width=True):
+            st.session_state["nav_page"]="Competition"; st.rerun()
+    st.write("")
+    m1,m2,m3=st.columns(3)
+    m1.metric("Crew members",len(leaderboard))
+    m2.metric("Your leaderboard spot",rank)
+    m3.metric("Group vault",group.get("name","Bux Club"))
+    st.write("")
+    left,right=st.columns([1.15,.85],gap="large")
+    with left:
+        st.markdown("### 🏆  The top stackers")
+        st.caption("Your crew's net worth leaderboard")
+        if leaderboard:
+            top=leaderboard[:3]
+            podium_cols=st.columns(3)
+            medals=["✦ 1ST","✧ 2ND","✦ 3RD"]
+            for i,row in enumerate(top):
+                with podium_cols[i]:
+                    nm=row.get("display_name","Player")
+                    st.markdown(f'<div class="card" style="text-align:center;padding:19px 12px"><div style="font-size:1.6rem;margin-bottom:9px">{["👑","⚡","✧"][i]}</div><div class="eyebrow">{medals[i]}</div><div style="font-weight:800;font-size:1rem;margin:9px 0;overflow-wrap:anywhere">{nm}</div><div style="color:#d8ff5f;font-family:Space Grotesk;font-size:1.08rem;font-weight:700">{fmt(row.get("net_worth",0))}</div></div>',unsafe_allow_html=True)
+            for i,row in enumerate(leaderboard[3:8],start=4):
+                cols=st.columns([.45,2,1])
+                cols[0].markdown(f'<span style="color:#8291ab;font-weight:800">#{i}</span>',unsafe_allow_html=True)
+                cols[1].write(row.get("display_name","Player"))
+                cols[2].markdown(f'<span style="color:#6be7ff;font-weight:700">{fmt(row.get("net_worth",0))}</span>',unsafe_allow_html=True)
+    with right:
+        st.markdown("### ✨  Quick stats")
+        st.markdown(f'<div class="card"><div class="eyebrow">SAVINGS RATE</div><div style="font-family:Space Grotesk;font-size:2rem;font-weight:700;color:#6be7ff;margin:7px 0">{(savings/networth*100) if networth else 0:.0f}%</div><div style="height:8px;background:#263147;border-radius:20px;overflow:hidden"><div style="height:100%;width:{(savings/networth*100) if networth else 0:.1f}%;background:linear-gradient(90deg,#6be7ff,#d8ff5f);border-radius:20px"></div></div><p style="color:#8e9bb5;font-size:.82rem;margin-top:12px">of your total balance is tucked away in savings</p><div style="height:1px;background:rgba(183,207,255,.1);margin:16px 0"></div><div class="eyebrow">CREW STATUS</div><div style="font-size:1.25rem;font-weight:800;margin-top:8px">Private club <span style="color:#d8ff5f">●</span></div><div style="color:#8e9bb5;font-size:.82rem;margin-top:5px">Invite-only · Fictional credits</div></div>',unsafe_allow_html=True)
+        st.markdown("### 🎮  Jump back in")
+        g1,g2=st.columns(2)
+        with g1:
+            if st.button("Coin flip",use_container_width=True):
+                st.session_state["nav_page"]="Games"; st.rerun()
+        with g2:
+            if st.button("Bux Wire",use_container_width=True):
+                st.session_state["nav_page"]="Bux Wire"; st.rerun()
+    st.write("")
+    st.markdown("###  Recent activity")
+    st.caption("Your latest account moves")
     transaction_table(transactions[:8])
 
 elif page == "The Bank":
