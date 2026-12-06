@@ -1,4 +1,5 @@
 import os
+import html
 import secrets
 from datetime import datetime, timezone
 import streamlit as st
@@ -200,6 +201,9 @@ checking = int(account.get("checking",0))
 savings = int(account.get("savings",0))
 networth = checking + savings
 
+def navigate_to(target):
+    st.session_state["nav_page"] = target
+
 with st.sidebar:
     st.markdown('<div class="brand">BIG <span>BUX</span></div>', unsafe_allow_html=True)
     st.caption(group.get("name","Private Bux Group"))
@@ -236,14 +240,11 @@ if page == "Dashboard":
     st.write("")
     quick1,quick2,quick3 = st.columns([1,1,1.2],gap="medium")
     with quick1:
-        if st.button("↗  Open the bank",use_container_width=True):
-            st.session_state["nav_page"]="The Bank"; st.rerun()
+        st.button("↗  Open the bank",use_container_width=True,on_click=navigate_to,args=("The Bank",))
     with quick2:
-        if st.button("⚡  Play a game",use_container_width=True):
-            st.session_state["nav_page"]="Games"; st.rerun()
+        st.button("⚡  Play a game",use_container_width=True,on_click=navigate_to,args=("Games",))
     with quick3:
-        if st.button("⌁  View the leaderboard",use_container_width=True):
-            st.session_state["nav_page"]="Competition"; st.rerun()
+        st.button("⌁  View the leaderboard",use_container_width=True,on_click=navigate_to,args=("Competition",))
     st.write("")
     m1,m2,m3=st.columns(3)
     m1.metric("Crew members",len(leaderboard))
@@ -260,7 +261,7 @@ if page == "Dashboard":
             medals=["✦ 1ST","✧ 2ND","✦ 3RD"]
             for i,row in enumerate(top):
                 with podium_cols[i]:
-                    nm=row.get("display_name","Player")
+                    nm=html.escape(str(row.get("display_name","Player")))
                     st.markdown(f'<div class="card" style="text-align:center;padding:19px 12px"><div style="font-size:1.6rem;margin-bottom:9px">{["👑","⚡","✧"][i]}</div><div class="eyebrow">{medals[i]}</div><div style="font-weight:800;font-size:1rem;margin:9px 0;overflow-wrap:anywhere">{nm}</div><div style="color:#d8ff5f;font-family:Space Grotesk;font-size:1.08rem;font-weight:700">{fmt(row.get("net_worth",0))}</div></div>',unsafe_allow_html=True)
             for i,row in enumerate(leaderboard[3:8],start=4):
                 cols=st.columns([.45,2,1])
@@ -273,11 +274,9 @@ if page == "Dashboard":
         st.markdown("### 🎮  Jump back in")
         g1,g2=st.columns(2)
         with g1:
-            if st.button("Coin flip",use_container_width=True):
-                st.session_state["nav_page"]="Games"; st.rerun()
+            st.button("Coin flip",use_container_width=True,on_click=navigate_to,args=("Games",))
         with g2:
-            if st.button("Bux Wire",use_container_width=True):
-                st.session_state["nav_page"]="Bux Wire"; st.rerun()
+            st.button("Bux Wire",use_container_width=True,on_click=navigate_to,args=("Bux Wire",))
     st.write("")
     st.markdown("###  Recent activity")
     st.caption("Your latest account moves")
