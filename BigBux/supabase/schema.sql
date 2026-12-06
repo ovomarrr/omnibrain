@@ -16,6 +16,8 @@ create table if not exists public.groups (
   invite_code text not null unique default upper(substr(replace(gen_random_uuid()::text,'-',''),1,8)),
   created_at timestamptz not null default now()
 );
+alter table public.groups alter column invite_code set default upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
+
 create table if not exists public.memberships (
   group_id uuid not null references public.groups(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
