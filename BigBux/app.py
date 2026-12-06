@@ -254,16 +254,16 @@ elif page == "The Bank":
 elif page == "Games":
     st.markdown("Play with checking balance. All outcomes use virtual credits only.")
     game = st.selectbox("Game",["Coin Flip","Dice","Roulette"])
-    st.caption({"Coin Flip":"Pick heads or tails. Correct guess pays 2× stake including stake.","Dice":"Roll 1–6. Guess 4, 5, or 6 to win 2× stake.","Roulette":"Choose red or black. Win pays 2× stake."}[game])
+    st.caption({"Coin Flip":"Pick heads or tails. Correct guess pays 2× stake including stake.","Dice":"Roll high (4–6) or low (1–3). Correct guess pays 2× stake including stake.","Roulette":"Choose red or black. Win pays 2× stake."}[game])
     with st.form("game_form"):
         stake=st.number_input("Stake (BU)",min_value=100,max_value=max(100,checking),value=min(1000,max(100,checking)),step=100)
         if game=="Coin Flip": choice=st.radio("Your pick",["Heads","Tails"],horizontal=True)
-        elif game=="Dice": choice=st.selectbox("Guess",["4","5","6"])
+        elif game=="Dice": choice=st.radio("Guess",["High (4–6)","Low (1–3)"],horizontal=True)
         else: choice=st.radio("Color",["Red","Black"],horizontal=True)
         play=st.form_submit_button("Play round",type="primary")
         if play:
             try:
-                result=call_rpc("play_bux_game",{"p_game":game.lower().replace(" ","_"),"p_stake":int(stake),"p_choice":choice.lower()})
+                result=call_rpc("play_bux_game",{"p_game":game.lower().replace(" ","_"),"p_stake":int(stake),"p_choice":choice.lower().split(" ")[0]})
                 st.success(result.get("message","Round settled.")) if isinstance(result,dict) and result.get("won") else st.warning(result.get("message","Round settled."))
                 refresh()
             except Exception as e: st.error("Round couldn't be placed. Check your checking balance.")
