@@ -235,7 +235,7 @@ create or replace function public.place_bux_sports_bet(
   p_event_id text,p_event text,p_home_team text,p_away_team text,p_pick text,p_stake bigint,p_decimal_odds numeric
 )
 returns jsonb language plpgsql security definer set search_path=public
-as $
+as $$
 declare gid uuid; a accounts%rowtype; new_id bigint;
 begin
   if auth.uid() is null then raise exception 'Sign in required'; end if;
@@ -257,11 +257,11 @@ begin
   insert into transactions(group_id,user_id,kind,amount,description)
   values(gid,auth.uid(),'sports_bet',-p_stake,'Virtual sports pick: '||trim(p_event)||' — '||trim(p_pick));
   return jsonb_build_object('success',true,'prediction_id',new_id);
-end; $;
+end; $$;
 
 create or replace function public.settle_bux_sports_bet(p_prediction_id bigint,p_result text)
 returns jsonb language plpgsql security definer set search_path=public
-as $
+as $$
 declare p predictions%rowtype; gid uuid; payout bigint:=0; final_status text;
 begin
   if auth.uid() is null then raise exception 'Sign in required'; end if;
@@ -287,7 +287,7 @@ begin
   insert into transactions(group_id,user_id,kind,amount,description)
   values(gid,p.user_id,'sports_settlement',payout,'Sports ticket '||final_status||': '||p.event);
   return jsonb_build_object('success',true,'status',final_status,'payout',payout);
-end; $;
+end; $$;
 
 create or replace function public.rename_bux_group(p_name text)
 returns jsonb language plpgsql security definer set search_path=public
