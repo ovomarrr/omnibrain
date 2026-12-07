@@ -501,7 +501,8 @@ elif page == "Sportsbook":
                 ticket_labels={str(x["id"])+" · "+x["event"]+" · "+x["pick"]:x for x in open_tickets}
                 ticket_label=st.selectbox("Open ticket",list(ticket_labels.keys()))
                 ticket=ticket_labels[ticket_label]
-                result_label=st.radio("Final result",["Home team won","Away team won","Draw","Void / postponed"],horizontal=True)
+                result_options=["Home team won","Away team won"]+(["Draw"] if "Champions League" in ticket.get("event","") else [])+["Void / postponed"]
+                result_label=st.radio("Final result",result_options,horizontal=True)
                 result_code={"Home team won":"home","Away team won":"away","Draw":"draw","Void / postponed":"void"}[result_label]
                 st.caption("Home: "+ticket["home_team"]+" · Away: "+ticket["away_team"]+". Verify the final score before settling.")
                 if st.button("Settle ticket",type="primary"):
