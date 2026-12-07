@@ -53,6 +53,12 @@ create table if not exists public.predictions (
   status text not null default 'open' check(status in ('open','won','lost','void')),
   created_at timestamptz not null default now()
 );
+alter table public.predictions add column if not exists event_id text;
+alter table public.predictions add column if not exists home_team text;
+alter table public.predictions add column if not exists away_team text;
+alter table public.predictions add column if not exists odds numeric(6,2) not null default 1.90;
+alter table public.predictions add column if not exists stake bigint not null default 0;
+
 create table if not exists public.game_rounds (
   id bigint generated always as identity primary key,
   group_id uuid not null references public.groups(id) on delete cascade,
@@ -183,7 +189,7 @@ declare gid uuid; a accounts%rowtype; roll integer; won boolean; outcome text; n
 begin
   if auth.uid() is null then raise exception 'Sign in required'; end if;
   if p_stake<100 or p_stake>1000000 then raise exception 'Stake must be 100–1,000,000 BU'; end if;
-  if p_game not in ('coin_flip','dice','roulette') then raise exception 'Unsupported game'; end if;
+  if p_game not in ('coin_flip','dice','roulette','odd_even','lucky_number') then raise exception 'Unsupported game'; end if;
   select group_id into gid from memberships where user_id=auth.uid() limit 1;
   select * into a from accounts where group_id=gid and user_id=auth.uid() for update;
   if a.checking<p_stake then raise exception 'Not enough checking Bux'; end if;
@@ -195,11 +201,17 @@ begin
     outcome:=case when roll>=4 then 'high' else 'low' end;
     won:=lower(p_choice)=outcome;
     -- Guessing 4/5/6: exact face pays 6x; lower chance is balanced by the exact outcome.
-  else
+  elsif p_game='roulette' then
     outcome:=case when random()<0.5 then 'red' else 'black' end;
     won:=lower(p_choice)=outcome;
+  elsif p_game='odd_even' then
+    outcome:=case when roll%2=0 then 'even' else 'odd' end;
+    won:=lower(p_choice)=outcome;
+  else
+    outcome:=roll::text;
+    won:=lower(p_choice)=outcome;
   end if;
-  net:=case when won then p_stake else -p_stake end;
+  net:=case when won then (case when p_game='lucky_number' then p_stake*5 else p_stake end) else -p_stake end;
   update accounts set checking=checking+net,updated_at=now() where group_id=gid and user_id=auth.uid();
   insert into game_rounds(group_id,user_id,game,stake,choice,outcome,won,net) values(gid,auth.uid(),p_game,p_stake,p_choice,outcome,won,net);
   insert into transactions(group_id,user_id,kind,amount,description) values(gid,auth.uid(),'game',net,p_game||': chose '||p_choice||', result '||outcome);
@@ -218,6 +230,64 @@ begin
   insert into predictions(group_id,user_id,event,pick,points) values(gid,auth.uid(),trim(p_event),trim(p_pick),p_points);
   return jsonb_build_object('success',true);
 end; $$;
+
+create or replace function public.place_bux_sports_bet(
+  p_event_id text,p_event text,p_home_team text,p_away_team text,p_pick text,p_stake bigint,p_decimal_odds numeric
+)
+returns jsonb language plpgsql security definer set search_path=public
+as $
+declare gid uuid; a accounts%rowtype; new_id bigint;
+begin
+  if auth.uid() is null then raise exception 'Sign in required'; end if;
+  if p_stake<100 or p_stake>1000000 then raise exception 'Stake must be 100–1,000,000 BU'; end if;
+  if p_decimal_odds<1.10 or p_decimal_odds>10 then raise exception 'Invalid virtual odds'; end if;
+  if coalesce(trim(p_event_id),'')='' or coalesce(trim(p_event),'')='' then raise exception 'Event required'; end if;
+  if p_pick not in (p_home_team,p_away_team) then raise exception 'Pick must be one of the teams'; end if;
+  select group_id into gid from memberships where user_id=auth.uid() limit 1;
+  if gid is null then raise exception 'Join a group first'; end if;
+  if exists(select 1 from predictions where group_id=gid and user_id=auth.uid() and event_id=p_event_id and status='open') then
+    raise exception 'You already have an open pick on this event';
+  end if;
+  select * into a from accounts where group_id=gid and user_id=auth.uid() for update;
+  if a.checking<p_stake then raise exception 'Not enough checking Bux'; end if;
+  update accounts set checking=checking-p_stake,updated_at=now() where group_id=gid and user_id=auth.uid();
+  insert into predictions(group_id,user_id,event,pick,points,status,event_id,home_team,away_team,odds,stake)
+  values(gid,auth.uid(),trim(p_event),trim(p_pick),p_stake,'open',trim(p_event_id),trim(p_home_team),trim(p_away_team),p_decimal_odds,p_stake)
+  returning id into new_id;
+  insert into transactions(group_id,user_id,kind,amount,description)
+  values(gid,auth.uid(),'sports_bet',-p_stake,'Virtual sports pick: '||trim(p_event)||' — '||trim(p_pick));
+  return jsonb_build_object('success',true,'prediction_id',new_id);
+end; $;
+
+create or replace function public.settle_bux_sports_bet(p_prediction_id bigint,p_result text)
+returns jsonb language plpgsql security definer set search_path=public
+as $
+declare p predictions%rowtype; gid uuid; payout bigint:=0; final_status text;
+begin
+  if auth.uid() is null then raise exception 'Sign in required'; end if;
+  select * into p from predictions where id=p_prediction_id for update;
+  if p.id is null then raise exception 'Ticket not found'; end if;
+  gid:=p.group_id;
+  if not exists(select 1 from memberships where group_id=gid and user_id=auth.uid() and role='owner') then
+    raise exception 'Group owner only';
+  end if;
+  if p.status<>'open' then raise exception 'Ticket already settled'; end if;
+  if p_result not in ('home','away','void') then raise exception 'Invalid result'; end if;
+  if p_result='void' then
+    payout:=p.stake; final_status:='void';
+  elsif p.pick=case when p_result='home' then p.home_team else p.away_team end then
+    payout:=floor(p.stake*p.odds); final_status:='won';
+  else
+    payout:=0; final_status:='lost';
+  end if;
+  if payout>0 then
+    update accounts set checking=checking+payout,updated_at=now() where group_id=gid and user_id=p.user_id;
+  end if;
+  update predictions set status=final_status where id=p.id;
+  insert into transactions(group_id,user_id,kind,amount,description)
+  values(gid,p.user_id,'sports_settlement',payout,'Sports ticket '||final_status||': '||p.event);
+  return jsonb_build_object('success',true,'status',final_status,'payout',payout);
+end; $;
 
 create or replace function public.rename_bux_group(p_name text)
 returns jsonb language plpgsql security definer set search_path=public
@@ -241,4 +311,4 @@ from transactions t join profiles p on p.id=t.user_id;
 
 grant select on public.profiles,public.groups,public.memberships,public.accounts,public.transactions,public.predictions,public.game_rounds to authenticated;
 grant select on public.group_leaderboard,public.group_feed to authenticated;
-grant execute on function public.create_bux_group(text),public.join_bux_group(text),public.transfer_bux(bigint,boolean),public.claim_daily_bux(),public.play_bux_game(text,bigint,text),public.save_bux_prediction(text,text,integer),public.rename_bux_group(text),public.is_group_member(uuid),public.is_group_owner(uuid) to authenticated;
+grant execute on function public.create_bux_group(text),public.join_bux_group(text),public.transfer_bux(bigint,boolean),public.claim_daily_bux(),public.play_bux_game(text,bigint,text),public.save_bux_prediction(text,text,integer),public.place_bux_sports_bet(text,text,text,text,text,bigint,numeric),public.settle_bux_sports_bet(bigint,text),public.rename_bux_group(text),public.is_group_member(uuid),public.is_group_owner(uuid) to authenticated;
