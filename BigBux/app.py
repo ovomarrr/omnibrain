@@ -350,7 +350,7 @@ elif page == "Games":
         play=st.form_submit_button("Play round",type="primary")
         if play:
             try:
-                result=call_rpc("play_bux_game",{"p_game":game.lower().replace(" ","_"),"p_stake":int(stake),"p_choice":choice.lower().split(" ")[0]})
+                result=call_rpc("play_bux_game",{"p_game":{"Coin Flip":"coin_flip","Dice":"dice","Roulette":"roulette","Odd / Even":"odd_even","Lucky Number":"lucky_number"}[game],"p_stake":int(stake),"p_choice":str(choice).lower().split(" ")[0]})
                 st.success(result.get("message","Round settled.")) if isinstance(result,dict) and result.get("won") else st.warning(result.get("message","Round settled."))
                 refresh()
             except Exception as e: st.error("Round couldn't be placed. Check your checking balance.")
@@ -399,7 +399,7 @@ elif page == "Sportsbook":
             st.markdown(f'<div class="card"><div class="eyebrow">VIRTUAL MARKET</div><h3>{html.escape(chosen["away"])} @ {html.escape(chosen["home"])}</h3><div class="subtle">{html.escape(chosen["status"])} · Virtual odds: 1.90 / 1.90</div><p>These odds are for the Big Bux game economy only, not real bookmaker prices.</p></div>',unsafe_allow_html=True)
             with st.form("sports_bet_form"):
                 pick=st.radio("Your pick", [chosen["away"],chosen["home"]],horizontal=True)
-                stake=st.number_input("Virtual Bux stake",min_value=100,max_value=max(100,checking),value=min(500,max(100,checking)),step=100)
+                stake=st.number_input("Virtual Bux stake",min_value=100,max_value=min(1000000,max(100,checking)),value=min(500,max(100,checking)),step=100)
                 st.caption(f"Potential return: {int(stake*1.9):,} BU including your stake.")
                 place=st.form_submit_button("Place virtual Bux pick",type="primary")
                 if place:
