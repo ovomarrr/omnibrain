@@ -380,7 +380,7 @@ elif page == "Sportsbook":
             "NFL":"americanfootball_nfl",
             "UEFA Champions League":"soccer_uefa_champs_league"
         }
-        @st.cache_data(ttl=21600,show_spinner=False)
+        @st.cache_data(ttl=21540,show_spinner=False)
         def fetch_real_odds(sport_key,api_key):
             url="https://api.the-odds-api.com/v4/sports/"+sport_key+"/odds?regions=us&markets=h2h&oddsFormat=decimal&dateFormat=iso&apiKey="+api_key
             req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"BigBux-Friends-App/1.0"})
@@ -464,7 +464,8 @@ elif page == "Sportsbook":
                 import pandas as pd
                 st.dataframe(pd.DataFrame([{"Sportsbook":x["book"],"Outcome":x["team"],"Decimal odds":x["price"],"Market updated":x["updated"]} for x in prices]),use_container_width=True,hide_index=True)
                 st.markdown("### Place a virtual Bux pick")
-                pick=st.radio("Choose outcome",[away,home],horizontal=True,key="real_odds_pick_"+sport_key)
+                available_outcomes=[away,home]+(["Draw"] if any(x["team"].lower()=="draw" for x in prices) else [])
+                pick=st.radio("Choose outcome",available_outcomes,horizontal=True,key="real_odds_pick_"+sport_key)
                 pick_prices=[x for x in prices if x["team"]==pick]
                 if not pick_prices:
                     st.warning("No bookmaker price found for that outcome.")
@@ -500,8 +501,8 @@ elif page == "Sportsbook":
                 ticket_labels={str(x["id"])+" · "+x["event"]+" · "+x["pick"]:x for x in open_tickets}
                 ticket_label=st.selectbox("Open ticket",list(ticket_labels.keys()))
                 ticket=ticket_labels[ticket_label]
-                result_label=st.radio("Final result",["Home team won","Away team won","Void / postponed"],horizontal=True)
-                result_code={"Home team won":"home","Away team won":"away","Void / postponed":"void"}[result_label]
+                result_label=st.radio("Final result",["Home team won","Away team won","Draw","Void / postponed"],horizontal=True)
+                result_code={"Home team won":"home","Away team won":"away","Draw":"draw","Void / postponed":"void"}[result_label]
                 st.caption("Home: "+ticket["home_team"]+" · Away: "+ticket["away_team"]+". Verify the final score before settling.")
                 if st.button("Settle ticket",type="primary"):
                     try:
