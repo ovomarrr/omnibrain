@@ -5,6 +5,7 @@ import json
 import urllib.request
 from datetime import datetime, timezone
 import streamlit as st
+from streamlit_autorefresh import st_autorefresh
 from supabase import create_client, Client
 
 st.set_page_config(page_title="BIG BUX", page_icon="💸", layout="wide", initial_sidebar_state="collapsed")
@@ -357,8 +358,9 @@ elif page == "Games":
     transaction_table([x for x in transactions if x.get("kind")=="game"][:10])
 
 elif page == "Sportsbook":
+    st_autorefresh(interval=60_000,key="bigbux_sports_live_refresh")
     st.markdown('<div class="hero"><div class="eyebrow">SPORTS LIVE · REAL FIXTURES</div><div class="balance" style="font-size:2.8rem">Pick the game.</div><div class="subtle">Real matchups and live scores where available. Virtual Bux only.</div></div>',unsafe_allow_html=True)
-    st.caption("Scoreboard refreshes every 60 seconds. Virtual odds are illustrative, not bookmaker odds. Sports picks use fictional Bux and never involve real-money betting.")
+    st.caption("Scoreboard auto-refreshes every 60 seconds. Virtual odds are illustrative, not bookmaker odds. Sports picks use fictional Bux and never involve real-money betting.")
     sport_options={"NBA Basketball":"basketball/nba","WNBA Basketball":"basketball/wnba","NFL Football":"football/nfl","MLB Baseball":"baseball/mlb","NHL Hockey":"hockey/nhl","MLS Soccer":"soccer/usa.1","College Football":"football/college-football"}
     sport_label=st.selectbox("League",list(sport_options.keys()))
     @st.cache_data(ttl=60,show_spinner=False)
@@ -384,7 +386,7 @@ elif page == "Sportsbook":
         st.warning("The live scoreboard couldn't load right now. Try another league or refresh shortly.")
     else:
         live=[e for e in events if e["state"]=="in"]
-        upcoming=[e for e in events if e["state"]!="in"]
+        upcoming=[e for e in events if e["state"]=="pre"]
         if live: st.markdown("### 🔴 Live now")
         for e in live:
             st.markdown(f'<div class="card"><div class="eyebrow">LIVE · {html.escape(e["status"])}</div><div style="display:flex;justify-content:space-between;gap:10px;font-size:1.15rem;font-weight:800;margin-top:10px"><span>{html.escape(e["away"])}</span><span style="color:#6be7ff">{html.escape(str(e["away_score"]))}</span></div><div style="display:flex;justify-content:space-between;gap:10px;font-size:1.15rem;font-weight:800;margin-top:8px"><span>{html.escape(e["home"])}</span><span style="color:#6be7ff">{html.escape(str(e["home_score"]))}</span></div></div>',unsafe_allow_html=True)
