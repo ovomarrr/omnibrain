@@ -49,6 +49,7 @@ div[data-testid="stSelectbox"] div[data-baseweb="select"]>div,div[data-testid="s
 div[data-testid="stTabs"] button[role="tab"]{color:#aab6cc;font-weight:700}
 div[data-testid="stTabs"] button[role="tab"][aria-selected="true"]{color:var(--lime);border-bottom-color:var(--lime)}
 div[data-testid="stAlert"]{border-radius:15px}
+.game-roll{display:inline-block;padding:12px 18px;border:1px solid rgba(107,231,255,.3);border-radius:16px;background:rgba(107,231,255,.08);font-weight:800;animation:bb-roll .65s ease-in-out infinite alternate;transform-origin:center}@keyframes bb-roll{from{transform:rotate(-7deg) scale(.96);filter:brightness(.9)}to{transform:rotate(7deg) scale(1.04);filter:brightness(1.25)}}
 hr{border-color:var(--line)!important}
 h1{font-size:2.35rem!important}h2{font-size:1.6rem!important}h3{font-size:1.25rem!important}
 p,li{line-height:1.7}
