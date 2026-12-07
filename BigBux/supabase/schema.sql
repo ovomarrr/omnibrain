@@ -236,7 +236,7 @@ create or replace function public.place_bux_sports_bet(
 )
 returns jsonb language plpgsql security definer set search_path=public
 as $
- declare gid uuid; a accounts%rowtype; new_id bigint;
+declare gid uuid; a accounts%rowtype; new_id bigint;
 begin
   if auth.uid() is null then raise exception 'Sign in required'; end if;
   if p_stake<100 or p_stake>1000000 then raise exception 'Stake must be 100–1,000,000 BU'; end if;
@@ -262,7 +262,7 @@ end; $;
 create or replace function public.settle_bux_sports_bet(p_prediction_id bigint,p_result text)
 returns jsonb language plpgsql security definer set search_path=public
 as $
- declare p predictions%rowtype; gid uuid; payout bigint:=0; final_status text;
+declare p predictions%rowtype; gid uuid; payout bigint:=0; final_status text;
 begin
   if auth.uid() is null then raise exception 'Sign in required'; end if;
   select * into p from predictions where id=p_prediction_id for update;
