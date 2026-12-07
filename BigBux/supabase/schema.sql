@@ -242,7 +242,7 @@ begin
   if p_stake<100 or p_stake>1000000 then raise exception 'Stake must be 100–1,000,000 BU'; end if;
   if p_decimal_odds<1.10 or p_decimal_odds>10 then raise exception 'Invalid virtual odds'; end if;
   if coalesce(trim(p_event_id),'')='' or coalesce(trim(p_event),'')='' then raise exception 'Event required'; end if;
-  if p_pick not in (p_home_team,p_away_team) then raise exception 'Pick must be one of the teams'; end if;
+  if p_pick not in (p_home_team,p_away_team) and lower(trim(p_pick))<>'draw' then raise exception 'Pick must be a listed outcome'; end if;
   select group_id into gid from memberships where user_id=auth.uid() limit 1;
   if gid is null then raise exception 'Join a group first'; end if;
   if exists(select 1 from predictions where group_id=gid and user_id=auth.uid() and event_id=p_event_id and status='open') then
@@ -272,10 +272,10 @@ begin
     raise exception 'Group owner only';
   end if;
   if p.status<>'open' then raise exception 'Ticket already settled'; end if;
-  if p_result not in ('home','away','void') then raise exception 'Invalid result'; end if;
+  if p_result not in ('home','away','draw','void') then raise exception 'Invalid result'; end if;
   if p_result='void' then
     payout:=p.stake; final_status:='void';
-  elsif p.pick=case when p_result='home' then p.home_team else p.away_team end then
+  elsif (p_result='draw' and lower(p.pick)='draw') or (p_result='home' and p.pick=p.home_team) or (p_result='away' and p.pick=p.away_team) then
     payout:=floor(p.stake*p.odds); final_status:='won';
   else
     payout:=0; final_status:='lost';
