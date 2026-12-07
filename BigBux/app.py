@@ -408,7 +408,7 @@ elif page == "Sportsbook":
                     except Exception as e: st.error("Pick could not be placed. Check your balance and whether the game is still open.")
         else: st.caption("No upcoming matchups in this league right now.")
     try:
-        preds=supabase.table("predictions").select("created_at,event,pick,points,status,user_id,stake,odds").eq("group_id",group_id).order("created_at",desc=True).limit(50).execute().data
+        preds=supabase.table("predictions").select("id,created_at,event,pick,points,status,user_id,stake,odds,home_team,away_team,event_id").eq("group_id",group_id).order("created_at",desc=True).limit(50).execute().data
         st.markdown("### Crew tickets")
         if preds:
             names={x["user_id"]:x["display_name"] for x in leaderboard}
