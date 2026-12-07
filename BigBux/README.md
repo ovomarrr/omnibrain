@@ -18,6 +18,7 @@ Private friend-group virtual-credit arcade and bank.
 ```toml
 SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
 SUPABASE_ANON_KEY = "YOUR-SUPABASE-ANON-PUBLIC-KEY"
+ODDS_API_KEY = "YOUR-THE-ODDS-API-KEY"
 ```
 
 Use only the Supabase anon/public key. **Never put the service-role key in Streamlit secrets or browser code.**
@@ -35,7 +36,8 @@ Main-board tile navigation, Bank (checking/savings/statement/daily free allowanc
 ## Notes
 - All credits are fictional and have no real-world value.
 - No real-money deposits, withdrawals, purchases, or cash-outs.
-- Sports scoreboards use ESPN’s public scoreboard endpoint and refresh about once per minute while the Sportsbook page is open. It is a public, undocumented feed and may change or be unavailable.
-- Virtual sports odds are illustrative fixed odds, not real bookmaker prices. The group owner manually settles tickets after checking the final score.
+- Real bookmaker h2h odds for NBA, NFL, and UEFA Champions League use The Odds API. Add `ODDS_API_KEY` to Streamlit Secrets.
+- All three leagues are queried together and cached for 6 hours by default to stay within the listed free-tier quota of 500 credits/month. Manual refresh consumes additional credits. Faster automatic updates require substantially more API quota.
+- Odds are snapshots and can move or be suspended before a virtual pick is placed. The group owner manually settles tickets after checking the final score.
 - After updating the app, rerun the full `supabase/schema.sql` in the Supabase SQL Editor to add virtual ticket fields, game types, and secure bet/settlement RPCs. Existing balances and records are preserved by the `IF NOT EXISTS`/`CREATE OR REPLACE` migration statements.
 - Streamlit app hosting is separate from GitHub. After committing, deploy it on Streamlit Community Cloud and add the Supabase secrets above to get a live URL.
