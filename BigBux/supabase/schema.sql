@@ -252,7 +252,7 @@ begin
   if a.checking<p_stake then raise exception 'Not enough checking Bux'; end if;
   update accounts set checking=checking-p_stake,updated_at=now() where group_id=gid and user_id=auth.uid();
   insert into predictions(group_id,user_id,event,pick,points,status,event_id,home_team,away_team,odds,stake)
-  values(gid,auth.uid(),trim(p_event),trim(p_pick),p_stake,'open',trim(p_event_id),trim(p_home_team),trim(p_away_team),p_decimal_odds,p_stake)
+  values(gid,auth.uid(),trim(p_event),trim(p_pick),least(p_stake,10000),'open',trim(p_event_id),trim(p_home_team),trim(p_away_team),p_decimal_odds,p_stake)
   returning id into new_id;
   insert into transactions(group_id,user_id,kind,amount,description)
   values(gid,auth.uid(),'sports_bet',-p_stake,'Virtual sports pick: '||trim(p_event)||' — '||trim(p_pick));
