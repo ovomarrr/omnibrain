@@ -341,7 +341,7 @@ elif page == "Games":
     game = st.selectbox("Game",["Coin Flip","Dice","Roulette","Odd / Even","Lucky Number"])
     st.caption({"Coin Flip":"Pick heads or tails. Win returns 2× your stake.","Dice":"Pick high (4–6) or low (1–3). Win returns 2× your stake.","Roulette":"Pick red or black. Win returns 2× your stake.","Odd / Even":"Guess whether the die is odd or even. Win returns 2× your stake.","Lucky Number":"Pick the exact die face. A hit returns 6× your stake."}[game])
     with st.form("game_form"):
-        stake=st.number_input("Stake (BU)",min_value=100,max_value=max(100,checking),value=min(1000,max(100,checking)),step=100)
+        stake=st.number_input("Stake (BU)",min_value=100,max_value=min(1000000,max(100,checking)),value=min(1000,max(100,checking)),step=100)
         if game=="Coin Flip": choice=st.radio("Your pick",["Heads","Tails"],horizontal=True)
         elif game=="Dice": choice=st.radio("Guess",["High (4–6)","Low (1–3)"],horizontal=True)
         elif game=="Roulette": choice=st.radio("Color",["Red","Black"],horizontal=True)
