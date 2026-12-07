@@ -1,11 +1,13 @@
 import os
 import html
 import secrets
+import json
+import urllib.request
 from datetime import datetime, timezone
 import streamlit as st
 from supabase import create_client, Client
 
-st.set_page_config(page_title="BIG BUX", page_icon="💸", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="BIG BUX", page_icon="💸", layout="wide", initial_sidebar_state="collapsed")
 
 CSS = """
 <style>
@@ -34,7 +36,7 @@ div[data-testid="stMetricValue"]{font-family:'Space Grotesk',sans-serif;font-wei
 .stButton>button[kind="primary"]:hover,.stFormSubmitButton>button:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 12px 30px rgba(216,255,95,.22)}
 .stButton>button,button{border-radius:13px!important;transition:all .18s ease}
 .stButton>button:not([kind="primary"]){background:rgba(25,36,57,.65);border:1px solid var(--line);color:#eaf0ff}
-section[data-testid="stSidebar"]{background:linear-gradient(180deg,rgba(12,17,29,.98),rgba(7,11,20,.98));border-right:1px solid var(--line)}
+section[data-testid="stSidebar"]{display:none!important} [data-testid="stSidebar"]{display:none!important} .board-tile{border:1px solid rgba(107,231,255,.22);background:linear-gradient(145deg,rgba(28,43,66,.96),rgba(10,16,28,.98));border-radius:22px;padding:22px;min-height:125px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 40px rgba(0,0,0,.22)}
 section[data-testid="stSidebar"] .block-container{padding-top:1.3rem}
 section[data-testid="stSidebar"] div[role="radiogroup"] label{padding:10px 13px;border-radius:13px;transition:all .16s;border:1px solid transparent}
 section[data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:rgba(107,231,255,.07);border-color:rgba(107,231,255,.12)}
@@ -224,21 +226,18 @@ networth = checking + savings
 def navigate_to(target):
     st.session_state["nav_page"] = target
 
-with st.sidebar:
-    st.markdown('<div class="brand">BIG <span>BUX</span></div>', unsafe_allow_html=True)
-    st.caption(group.get("name","Private Bux Group"))
-    st.markdown(f"**{display_name}**")
-    st.caption(f"{fmt(networth)} net worth")
-    page = st.radio("NAVIGATION", ["Dashboard","The Bank","Games","Sportsbook","Competition","Bux Wire","My Profile","Group settings"], key="nav_page")
-    st.divider()
-    st.caption(f"Invite code: **{group.get('invite_code','—')}**")
-    if st.button("Copy invite code"):
-        st.code(group.get("invite_code",""))
-    if st.button("Sign out"): sign_out()
-
+page = st.session_state.get("nav_page","Dashboard")
 st.markdown('<div class="brand">BIG <span>BUX</span></div>', unsafe_allow_html=True)
-st.caption("PRIVATE VIRTUAL-CREDIT CLUB  ·  NO REAL MONEY")
-st.markdown(f"### {page} <span class='subtle' style='font-size:1rem'>/ {group.get('name','Your group')}</span>", unsafe_allow_html=True)
+top_a,top_b,top_c=st.columns([2,1,1])
+with top_a: st.caption(f"PRIVATE CLUB  ·  {group.get('name','Your group')}  ·  {display_name}")
+with top_b:
+    if st.button("⌂  Main board",use_container_width=True,on_click=navigate_to,args=("Dashboard",)): pass
+with top_c:
+    if st.button("⇥  Sign out",use_container_width=True): sign_out()
+st.caption("FICTIONAL CREDITS ONLY  ·  NO REAL-MONEY DEPOSITS OR CASH-OUTS")
+if page!="Dashboard":
+    st.markdown(f"### {page} <span class='subtle' style='font-size:1rem'>/ {group.get('name','Your group')}</span>", unsafe_allow_html=True)
+    st.button("← Back to main board",on_click=navigate_to,args=("Dashboard",))
 
 def refresh():
     st.rerun()
@@ -258,13 +257,20 @@ if page == "Dashboard":
     rank = next((f"#{i+1}" for i,x in enumerate(leaderboard) if x.get("user_id")==uid),"—")
     st.markdown(f'<div class="hero"><div class="eyebrow">✦ YOUR BUXX PORTFOLIO</div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="balance">{fmt(networth)}</div><span style="border:1px solid rgba(216,255,95,.28);background:rgba(216,255,95,.09);color:#eaff9b;border-radius:999px;padding:7px 12px;font-size:.76rem;font-weight:800">● LIVE BALANCE</span></div><div style="color:#a6b4ca;font-size:.94rem">Your private crew economy. Stack it, save it, climb the board.</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:23px"><span style="background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);padding:9px 13px;border-radius:12px;color:#d7e0f2">◈ Checking&nbsp; <b style="color:#f4ffb8">{fmt(checking)}</b></span><span style="background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);padding:9px 13px;border-radius:12px;color:#d7e0f2">◉ Savings&nbsp; <b style="color:#6be7ff">{fmt(savings)}</b></span></div></div>', unsafe_allow_html=True)
     st.write("")
-    quick1,quick2,quick3 = st.columns([1,1,1.2],gap="medium")
-    with quick1:
-        st.button("↗  Open the bank",use_container_width=True,on_click=navigate_to,args=("The Bank",))
-    with quick2:
-        st.button("⚡  Play a game",use_container_width=True,on_click=navigate_to,args=("Games",))
-    with quick3:
-        st.button("⌁  View the leaderboard",use_container_width=True,on_click=navigate_to,args=("Competition",))
+    st.markdown("## Main board")
+    st.caption("Tap a destination to open it. Your board is the home base.")
+    board1=st.columns(3,gap="medium")
+    board_tiles=[("🏦","THE VAULT","Bank, savings & daily Bux","The Bank"),("🎮","ARCADE","Play games & earn","Games"),("🏟️","SPORTS LIVE","Real matchups & virtual picks","Sportsbook")]
+    for col,(emoji,title,desc,target) in zip(board1,board_tiles):
+        with col:
+            st.markdown(f'<div class="board-tile"><div style="font-size:2rem">{emoji}</div><div style="font-weight:900;letter-spacing:.08em;margin:8px 0">{title}</div><div class="subtle" style="font-size:.84rem">{desc}</div></div>',unsafe_allow_html=True)
+            st.button(f"Open {title.title()}",key="board_"+target,use_container_width=True,on_click=navigate_to,args=(target,))
+    board2=st.columns(3,gap="medium")
+    board_tiles2=[("🏆","LEADERBOARD","Ranks & crew competition","Competition"),("📡","BUX WIRE","Latest group activity","Bux Wire"),("👤","MY PROFILE","Stats & account history","My Profile")]
+    for col,(emoji,title,desc,target) in zip(board2,board_tiles2):
+        with col:
+            st.markdown(f'<div class="board-tile"><div style="font-size:2rem">{emoji}</div><div style="font-weight:900;letter-spacing:.08em;margin:8px 0">{title}</div><div class="subtle" style="font-size:.84rem">{desc}</div></div>',unsafe_allow_html=True)
+            st.button(f"Open {title.title()}",key="board_"+target,use_container_width=True,on_click=navigate_to,args=(target,))
     st.write("")
     m1,m2,m3=st.columns(3)
     m1.metric("Crew members",len(leaderboard))
@@ -331,13 +337,15 @@ elif page == "The Bank":
 
 elif page == "Games":
     st.markdown("Play with checking balance. All outcomes use virtual credits only.")
-    game = st.selectbox("Game",["Coin Flip","Dice","Roulette"])
-    st.caption({"Coin Flip":"Pick heads or tails. Correct guess pays 2× stake including stake.","Dice":"Roll high (4–6) or low (1–3). Correct guess pays 2× stake including stake.","Roulette":"Choose red or black. Win pays 2× stake."}[game])
+    game = st.selectbox("Game",["Coin Flip","Dice","Roulette","Odd / Even","Lucky Number"])
+    st.caption({"Coin Flip":"Pick heads or tails. Win returns 2× your stake.","Dice":"Pick high (4–6) or low (1–3). Win returns 2× your stake.","Roulette":"Pick red or black. Win returns 2× your stake.","Odd / Even":"Guess whether the die is odd or even. Win returns 2× your stake.","Lucky Number":"Pick the exact die face. A hit returns 6× your stake."}[game])
     with st.form("game_form"):
         stake=st.number_input("Stake (BU)",min_value=100,max_value=max(100,checking),value=min(1000,max(100,checking)),step=100)
         if game=="Coin Flip": choice=st.radio("Your pick",["Heads","Tails"],horizontal=True)
         elif game=="Dice": choice=st.radio("Guess",["High (4–6)","Low (1–3)"],horizontal=True)
-        else: choice=st.radio("Color",["Red","Black"],horizontal=True)
+        elif game=="Roulette": choice=st.radio("Color",["Red","Black"],horizontal=True)
+        elif game=="Odd / Even": choice=st.radio("Pick",["Odd","Even"],horizontal=True)
+        else: choice=st.select_slider("Choose your number",options=[1,2,3,4,5,6])
         play=st.form_submit_button("Play round",type="primary")
         if play:
             try:
@@ -349,30 +357,65 @@ elif page == "Games":
     transaction_table([x for x in transactions if x.get("kind")=="game"][:10])
 
 elif page == "Sportsbook":
-    st.subheader("Friend-group sports predictions")
-    st.info("Create a friendly prediction contest for real match results. This starter version records free predictions; no live odds or real-money betting.")
-    with st.form("prediction"):
-        event=st.text_input("Match / event",placeholder="Example: Team A vs Team B")
-        pick=st.text_input("Your prediction",placeholder="Example: Team A wins")
-        points=st.selectbox("Competition points", [100,250,500,1000])
-        submit=st.form_submit_button("Save prediction",type="primary")
-        if submit:
-            if not event.strip() or not pick.strip(): st.error("Enter the event and your pick.")
-            else:
-                try:
-                    call_rpc("save_bux_prediction",{"p_event":event.strip(),"p_pick":pick.strip(),"p_points":int(points)})
-                    st.success("Prediction saved.")
-                    refresh()
-                except Exception as e: st.error(str(e))
+    st.markdown('<div class="hero"><div class="eyebrow">SPORTS LIVE · REAL FIXTURES</div><div class="balance" style="font-size:2.8rem">Pick the game.</div><div class="subtle">Real matchups and live scores where available. Virtual Bux only.</div></div>',unsafe_allow_html=True)
+    st.caption("Scoreboard refreshes every 60 seconds. Virtual odds are illustrative, not bookmaker odds. Sports picks use fictional Bux and never involve real-money betting.")
+    sport_options={"NBA Basketball":"basketball/nba","WNBA Basketball":"basketball/wnba","NFL Football":"football/nfl","MLB Baseball":"baseball/mlb","NHL Hockey":"hockey/nhl","MLS Soccer":"soccer/usa.1","College Football":"football/college-football"}
+    sport_label=st.selectbox("League",list(sport_options.keys()))
+    @st.cache_data(ttl=60,show_spinner=False)
+    def fetch_scoreboard(path):
+        url="https://site.api.espn.com/apis/site/v2/sports/"+path+"/scoreboard"
+        try:
+            req=urllib.request.Request(url,headers={"User-Agent":"BigBux-Friends-App/1.0"})
+            with urllib.request.urlopen(req,timeout=8) as response:
+                data=json.loads(response.read().decode("utf-8"))
+            events=[]
+            for ev in data.get("events",[]):
+                comp=(ev.get("competitions") or [{}])[0]
+                teams=comp.get("competitors",[])
+                home=next((x for x in teams if x.get("homeAway")=="home"),teams[0] if teams else {})
+                away=next((x for x in teams if x.get("homeAway")=="away"),teams[1] if len(teams)>1 else {})
+                status=ev.get("status",{}).get("type",{})
+                events.append({"id":str(ev.get("id","")),"name":ev.get("name","Matchup"),"date":ev.get("date",""),"status":status.get("detail",status.get("name","Scheduled")),"state":status.get("state","pre"),"home":home.get("team",{}).get("displayName","Home"),"away":away.get("team",{}).get("displayName","Away"),"home_score":home.get("score","—"),"away_score":away.get("score","—")})
+            return events
+        except Exception:
+            return []
+    events=fetch_scoreboard(sport_options[sport_label])
+    if not events:
+        st.warning("The live scoreboard couldn't load right now. Try another league or refresh shortly.")
+    else:
+        live=[e for e in events if e["state"]=="in"]
+        upcoming=[e for e in events if e["state"]!="in"]
+        if live: st.markdown("### 🔴 Live now")
+        for e in live:
+            st.markdown(f'<div class="card"><div class="eyebrow">LIVE · {html.escape(e["status"])}</div><div style="display:flex;justify-content:space-between;gap:10px;font-size:1.15rem;font-weight:800;margin-top:10px"><span>{html.escape(e["away"])}</span><span style="color:#6be7ff">{html.escape(str(e["away_score"]))}</span></div><div style="display:flex;justify-content:space-between;gap:10px;font-size:1.15rem;font-weight:800;margin-top:8px"><span>{html.escape(e["home"])}</span><span style="color:#6be7ff">{html.escape(str(e["home_score"]))}</span></div></div>',unsafe_allow_html=True)
+            st.write("")
+        st.markdown("### Upcoming / recent matchups")
+        if upcoming:
+            choices={f'{e["away"]} @ {e["home"]} · {e["status"]}':e for e in upcoming}
+            chosen_label=st.selectbox("Choose a matchup",list(choices.keys()))
+            chosen=choices[chosen_label]
+            st.markdown(f'<div class="card"><div class="eyebrow">VIRTUAL MARKET</div><h3>{html.escape(chosen["away"])} @ {html.escape(chosen["home"])}</h3><div class="subtle">{html.escape(chosen["status"])} · Virtual odds: 1.90 / 1.90</div><p>These odds are for the Big Bux game economy only, not real bookmaker prices.</p></div>',unsafe_allow_html=True)
+            with st.form("sports_bet_form"):
+                pick=st.radio("Your pick", [chosen["away"],chosen["home"]],horizontal=True)
+                stake=st.number_input("Virtual Bux stake",min_value=100,max_value=max(100,checking),value=min(500,max(100,checking)),step=100)
+                st.caption(f"Potential return: {int(stake*1.9):,} BU including your stake.")
+                place=st.form_submit_button("Place virtual Bux pick",type="primary")
+                if place:
+                    try:
+                        call_rpc("place_bux_sports_bet",{"p_event_id":chosen["id"],"p_event":chosen["name"],"p_home_team":chosen["home"],"p_away_team":chosen["away"],"p_pick":pick,"p_stake":int(stake),"p_decimal_odds":1.9})
+                        st.success("Virtual pick placed. Stake deducted from checking.")
+                        refresh()
+                    except Exception as e: st.error("Pick could not be placed. Check your balance and whether the game is still open.")
+        else: st.caption("No upcoming matchups in this league right now.")
     try:
-        preds=supabase.table("predictions").select("created_at,event,pick,points,status,user_id").eq("group_id",group_id).order("created_at",desc=True).limit(50).execute().data
-        st.subheader("Group predictions")
+        preds=supabase.table("predictions").select("created_at,event,pick,points,status,user_id,stake,odds").eq("group_id",group_id).order("created_at",desc=True).limit(50).execute().data
+        st.markdown("### Crew tickets")
         if preds:
             names={x["user_id"]:x["display_name"] for x in leaderboard}
             import pandas as pd
-            st.dataframe(pd.DataFrame([{"Player":names.get(x["user_id"],"Player"),"Event":x["event"],"Pick":x["pick"],"Points":x["points"],"Status":x["status"],"Date":x["created_at"]} for x in preds]),use_container_width=True,hide_index=True)
-        else: st.caption("No predictions yet.")
-    except Exception: st.caption("Prediction board will appear after the database setup.")
+            st.dataframe(pd.DataFrame([{"Player":names.get(x["user_id"],"Player"),"Event":x["event"],"Pick":x["pick"],"Stake":fmt(x.get("stake",0)),"Odds":x.get("odds","—"),"Status":x["status"],"Date":x["created_at"]} for x in preds]),use_container_width=True,hide_index=True)
+        else: st.caption("No tickets yet.")
+    except Exception: st.caption("Sports tickets will appear after the database migration is applied.")
 
 elif page == "Competition":
     st.subheader("Group leaderboard")
