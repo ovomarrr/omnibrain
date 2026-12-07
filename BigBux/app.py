@@ -314,50 +314,101 @@ if page == "Dashboard":
     transaction_table(transactions[:8])
 
 elif page == "The Bank":
-    st.markdown(f'<div class="hero"><div class="eyebrow">BIG BUX NATIONAL BANK</div><div class="balance">{fmt(networth)}</div><div class="subtle">Total account value</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="hero"><div class="eyebrow">BIG BUX NATIONAL BANK</div><div class="balance">{fmt(networth)}</div><div class="subtle">Total account value · move your virtual credits with a live preview</div></div>', unsafe_allow_html=True)
     c1,c2=st.columns(2)
     c1.metric("Checking",fmt(checking))
     c2.metric("Savings",fmt(savings))
-    st.subheader("Move money")
-    with st.form("bank_transfer"):
-        direction=st.radio("Transfer",["Checking → Savings","Savings → Checking"],horizontal=True)
-        amount=st.number_input("Amount (BU)",min_value=1,max_value=max(1,networth),value=min(1000,max(1,networth)),step=100)
-        submitted=st.form_submit_button("Transfer",type="primary")
-        if submitted:
-            try:
-                call_rpc("transfer_bux",{"p_amount":int(amount),"p_to_savings":direction=="Checking → Savings"})
-                st.success("Transfer complete.")
-                refresh()
-            except Exception as e: st.error(str(e))
-    st.subheader("Daily allowance")
-    st.write("Claim a free virtual allowance once per day.")
-    if st.button("Claim 1,000 daily Bux",type="primary"):
+    st.markdown("### ↔️ Move Bux")
+    st.caption("Choose a direction, then slide to set the transfer. Your balances preview instantly.")
+    transfer_dir=st.session_state.get("bb_transfer_dir","Checking → Savings")
+    d1,d2=st.columns(2)
+    with d1:
+        if st.button("▣  Checking → Savings",use_container_width=True,type="primary" if transfer_dir=="Checking → Savings" else "secondary"):
+            st.session_state["bb_transfer_dir"]="Checking → Savings"
+            st.rerun()
+    with d2:
+        if st.button("◉  Savings → Checking",use_container_width=True,type="primary" if transfer_dir=="Savings → Checking" else "secondary"):
+            st.session_state["bb_transfer_dir"]="Savings → Checking"
+            st.rerun()
+    transfer_dir=st.session_state.get("bb_transfer_dir","Checking → Savings")
+    source_balance=checking if transfer_dir=="Checking → Savings" else savings
+    transfer_cap=max(1,int(source_balance))
+    transfer_amount=st.slider("Transfer amount (BU)",min_value=1,max_value=transfer_cap,value=min(1000,transfer_cap),step=max(1,min(100,transfer_cap)),key="bb_transfer_amount")
+    if transfer_dir=="Checking → Savings":
+        new_checking=checking-transfer_amount; new_savings=savings+transfer_amount
+    else:
+        new_checking=checking+transfer_amount; new_savings=savings-transfer_amount
+    p1,p2=st.columns(2)
+    p1.markdown(f'<div class="card"><div class="eyebrow">CHECKING AFTER</div><div class="balance" style="font-size:2rem">{fmt(new_checking)}</div></div>',unsafe_allow_html=True)
+    p2.markdown(f'<div class="card"><div class="eyebrow">SAVINGS AFTER</div><div class="balance" style="font-size:2rem;color:#6be7ff">{fmt(new_savings)}</div></div>',unsafe_allow_html=True)
+    if st.button(f"Move {fmt(transfer_amount)} now",type="primary",use_container_width=True,disabled=source_balance<1):
+        try:
+            call_rpc("transfer_bux",{"p_amount":int(transfer_amount),"p_to_savings":transfer_dir=="Checking → Savings"})
+            st.toast("Transfer complete!",icon="✨")
+            refresh()
+        except Exception as e: st.error(str(e))
+    st.markdown("### 🎁 Daily allowance")
+    st.markdown('<div class="card"><div class="eyebrow">DAILY DROP</div><h3>Claim 1,000 free Bux</h3><p class="subtle">One claim per day. Added directly to checking.</p></div>',unsafe_allow_html=True)
+    if st.button("Claim daily Bux",type="primary"):
         try:
             call_rpc("claim_daily_bux")
             st.success("1,000 BU added to checking.")
             refresh()
-        except Exception as e: st.error("Daily allowance already claimed or unavailable.")
+        except Exception: st.error("Daily allowance already claimed or unavailable.")
     st.subheader("Statement")
     transaction_table(transactions)
 
 elif page == "Games":
-    st.markdown("Play with checking balance. All outcomes use virtual credits only.")
-    game = st.selectbox("Game",["Coin Flip","Dice","Roulette","Odd / Even","Lucky Number"])
-    st.caption({"Coin Flip":"Pick heads or tails. Win returns 2× your stake.","Dice":"Pick high (4–6) or low (1–3). Win returns 2× your stake.","Roulette":"Pick red or black. Win returns 2× your stake.","Odd / Even":"Guess whether the die is odd or even. Win returns 2× your stake.","Lucky Number":"Pick the exact die face. A hit returns 6× your stake."}[game])
-    with st.form("game_form"):
-        stake=st.number_input("Stake (BU)",min_value=100,max_value=min(1000000,max(100,checking)),value=min(1000,max(100,checking)),step=100)
-        if game=="Coin Flip": choice=st.radio("Your pick",["Heads","Tails"],horizontal=True)
-        elif game=="Dice": choice=st.radio("Guess",["High (4–6)","Low (1–3)"],horizontal=True)
-        elif game=="Roulette": choice=st.radio("Color",["Red","Black"],horizontal=True)
-        elif game=="Odd / Even": choice=st.radio("Pick",["Odd","Even"],horizontal=True)
-        else: choice=st.select_slider("Choose your number",options=[1,2,3,4,5,6])
-        play=st.form_submit_button("Play round",type="primary")
-        if play:
-            try:
-                result=call_rpc("play_bux_game",{"p_game":{"Coin Flip":"coin_flip","Dice":"dice","Roulette":"roulette","Odd / Even":"odd_even","Lucky Number":"lucky_number"}[game],"p_stake":int(stake),"p_choice":str(choice).lower().split(" ")[0]})
-                st.success(result.get("message","Round settled.")) if isinstance(result,dict) and result.get("won") else st.warning(result.get("message","Round settled."))
-                refresh()
-            except Exception as e: st.error("Round couldn't be placed. Check your checking balance.")
+    st.markdown('<div class="hero"><div class="eyebrow">THE BIG BUX ARCADE</div><div class="balance" style="font-size:2.8rem">Pick your game.</div><div class="subtle">Tap a game tile, choose your play, set your stake, and hit play. Virtual credits only.</div></div>',unsafe_allow_html=True)
+    game_options=[
+        ("🪙","Coin Flip","2× return","coin_flip"),
+        ("🎲","Dice","2× return","dice"),
+        ("🎡","Roulette","2× return","roulette"),
+        ("⚡","Odd / Even","2× return","odd_even"),
+        ("🍀","Lucky Number","6× return","lucky_number")
+    ]
+    if "bb_selected_game" not in st.session_state: st.session_state["bb_selected_game"]="Coin Flip"
+    game=st.session_state["bb_selected_game"]
+    game_cols=st.columns(5)
+    for i,(emoji,label,mult,game_key) in enumerate(game_options):
+        with game_cols[i]:
+            if st.button(f"{emoji}\\n{label}\\n{mult}",key=f"bb_game_tile_{game_key}",use_container_width=True,type="primary" if game==label else "secondary"):
+                st.session_state["bb_selected_game"]=label
+                st.rerun()
+    game_descriptions={"Coin Flip":"Call heads or tails. A correct call returns 2× your stake.","Dice":"Choose high (4–6) or low (1–3).","Roulette":"Choose red or black.","Odd / Even":"Guess whether the die lands odd or even.","Lucky Number":"Pick the exact face for a 6× return."}
+    st.markdown(f'<div class="card"><div class="eyebrow">NOW PLAYING</div><h2>{game}</h2><p class="subtle">{game_descriptions[game]}</p></div>',unsafe_allow_html=True)
+    if game=="Coin Flip": choices=["Heads","Tails"]
+    elif game=="Dice": choices=["High (4–6)","Low (1–3)"]
+    elif game=="Roulette": choices=["Red","Black"]
+    elif game=="Odd / Even": choices=["Odd","Even"]
+    else: choices=["1","2","3","4","5","6"]
+    choice_key=f"bb_choice_{game}"
+    if choice_key not in st.session_state or st.session_state[choice_key] not in choices: st.session_state[choice_key]=choices[0]
+    st.markdown("#### Make your pick")
+    pick_cols=st.columns(len(choices))
+    choice=st.session_state[choice_key]
+    for i,opt in enumerate(choices):
+        with pick_cols[i]:
+            label=("🎯 " if game=="Lucky Number" else "✦ ")+opt
+            if st.button(label,key=f"bb_pick_{game}_{i}",use_container_width=True,type="primary" if choice==opt else "secondary"):
+                st.session_state[choice_key]=opt
+                st.rerun()
+    choice=st.session_state[choice_key]
+    max_stake=max(100,min(1000000,int(checking)))
+    stake=st.slider("Your stake (BU)",min_value=100,max_value=max_stake,value=min(1000,max_stake),step=100,key=f"bb_stake_{game}")
+    multiplier=6 if game=="Lucky Number" else 2
+    potential=int(stake*multiplier)
+    st.markdown(f'<div class="card"><div class="eyebrow">YOUR PLAY</div><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div class="subtle">Pick</div><h3>{choice}</h3></div><div><div class="subtle">Stake</div><h3>{fmt(stake)}</h3></div><div><div class="subtle">Potential return</div><h3 style="color:#d8ff5f">{fmt(potential)}</h3></div></div></div>',unsafe_allow_html=True)
+    if st.button(f"▶  Play {fmt(stake)}",type="primary",use_container_width=True,disabled=checking<100):
+        try:
+            st.markdown('<div class="game-roll">🎲 Rolling…</div>',unsafe_allow_html=True)
+            result=call_rpc("play_bux_game",{"p_game":{"Coin Flip":"coin_flip","Dice":"dice","Roulette":"roulette","Odd / Even":"odd_even","Lucky Number":"lucky_number"}[game],"p_stake":int(stake),"p_choice":str(choice).lower().split(" ")[0]})
+            if isinstance(result,dict) and result.get("won"):
+                st.success("✨ "+result.get("message","You won!"))
+            else:
+                st.warning(result.get("message","Round settled."))
+            refresh()
+        except Exception as e: st.error("Round couldn't be placed. Check your checking balance.")
     st.subheader("Recent results")
     transaction_table([x for x in transactions if x.get("kind")=="game"][:10])
 
