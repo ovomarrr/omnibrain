@@ -30,10 +30,12 @@ Use only the Supabase anon/public key. **Never put the service-role key in Strea
 - Bank transfers, daily allowance, games, predictions, and leaderboard data persist in Supabase.
 
 ## Included in this starter
-Dashboard, Bank (checking/savings/statement/daily free allowance), coin flip, dice, roulette, group sports prediction board, leaderboard, activity feed, profiles, group invite code, and owner group rename.
+Main-board tile navigation, Bank (checking/savings/statement/daily free allowance), coin flip, dice high/low, roulette, odd/even, lucky number, live scoreboard and virtual sports tickets, leaderboard, activity feed, profiles, group invite code, and owner group rename/virtual-ticket settlement.
 
 ## Notes
 - All credits are fictional and have no real-world value.
 - No real-money deposits, withdrawals, purchases, or cash-outs.
-- The first version has no live sports feed and does not settle predictions automatically.
+- Sports scoreboards use ESPN’s public scoreboard endpoint and refresh about once per minute while the Sportsbook page is open. It is a public, undocumented feed and may change or be unavailable.
+- Virtual sports odds are illustrative fixed odds, not real bookmaker prices. The group owner manually settles tickets after checking the final score.
+- After updating the app, rerun the full `supabase/schema.sql` in the Supabase SQL Editor to add virtual ticket fields, game types, and secure bet/settlement RPCs. Existing balances and records are preserved by the `IF NOT EXISTS`/`CREATE OR REPLACE` migration statements.
 - Streamlit app hosting is separate from GitHub. After committing, deploy it on Streamlit Community Cloud and add the Supabase secrets above to get a live URL.
