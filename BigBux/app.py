@@ -362,64 +362,136 @@ elif page == "Games":
     transaction_table([x for x in transactions if x.get("kind")=="game"][:10])
 
 elif page == "Sportsbook":
-    st_autorefresh(interval=60_000,key="bigbux_sports_live_refresh")
-    st.markdown('<div class="hero"><div class="eyebrow">SPORTS LIVE · REAL FIXTURES</div><div class="balance" style="font-size:2.8rem">Pick the game.</div><div class="subtle">Real matchups and live scores where available. Virtual Bux only.</div></div>',unsafe_allow_html=True)
-    st.caption("Scoreboard auto-refreshes every 60 seconds. Virtual odds are illustrative, not bookmaker odds. Sports picks use fictional Bux and never involve real-money betting.")
-    sport_options={"NBA Basketball":"basketball/nba","WNBA Basketball":"basketball/wnba","NFL Football":"football/nfl","MLB Baseball":"baseball/mlb","NHL Hockey":"hockey/nhl","MLS Soccer":"soccer/usa.1","College Football":"football/college-football"}
-    sport_label=st.selectbox("League",list(sport_options.keys()))
-    @st.cache_data(ttl=60,show_spinner=False)
-    def fetch_scoreboard(path):
-        url="https://site.api.espn.com/apis/site/v2/sports/"+path+"/scoreboard"
-        try:
-            req=urllib.request.Request(url,headers={"User-Agent":"BigBux-Friends-App/1.0"})
-            with urllib.request.urlopen(req,timeout=8) as response:
-                data=json.loads(response.read().decode("utf-8"))
-            events=[]
-            for ev in data.get("events",[]):
-                comp=(ev.get("competitions") or [{}])[0]
-                teams=comp.get("competitors",[])
-                home=next((x for x in teams if x.get("homeAway")=="home"),teams[0] if teams else {})
-                away=next((x for x in teams if x.get("homeAway")=="away"),teams[1] if len(teams)>1 else {})
-                status=ev.get("status",{}).get("type",{})
-                events.append({"id":str(ev.get("id","")),"name":ev.get("name","Matchup"),"date":ev.get("date",""),"status":status.get("detail",status.get("name","Scheduled")),"state":status.get("state","pre"),"home":home.get("team",{}).get("displayName","Home"),"away":away.get("team",{}).get("displayName","Away"),"home_score":home.get("score","—"),"away_score":away.get("score","—")})
-            return events
-        except Exception:
-            return []
-    events=fetch_scoreboard(sport_options[sport_label])
-    if not events:
-        st.warning("The live scoreboard couldn't load right now. Try another league or refresh shortly.")
+    st.markdown('<div class="hero"><div class="eyebrow">REAL BOOKMAKER ODDS · VIRTUAL BU</div><div class="balance" style="font-size:2.8rem">Sports Live</div><div class="subtle">NBA · NFL · UEFA Champions League</div></div>',unsafe_allow_html=True)
+    st.caption("Real odds aggregated from available US-region sportsbooks. Big Bux wagers use fictional credits only. No real-money deposits or payouts.")
+
+    try:
+        odds_api_key=st.secrets.get("ODDS_API_KEY","")
+    except Exception:
+        odds_api_key=""
+    if not odds_api_key:
+        st.warning("Connect The Odds API to load real bookmaker prices.")
+        st.markdown("1. Create a free API account at [The Odds API](https://the-odds-api.com/).\n2. Copy your API key.\n3. In Streamlit → Manage app → Settings → Secrets, add:")
+        st.code('ODDS_API_KEY = "paste_your_api_key_here"',language="toml")
+        st.caption("Free quota is limited. The free-safe auto-update interval is 6 hours for all three leagues together. You can refresh manually, but every refresh uses API quota.")
     else:
-        live=[e for e in events if e["state"]=="in"]
-        upcoming=[e for e in events if e["state"]=="pre"]
-        if live: st.markdown("### 🔴 Live now")
-        for e in live:
-            st.markdown(f'<div class="card"><div class="eyebrow">LIVE · {html.escape(e["status"])}</div><div style="display:flex;justify-content:space-between;gap:10px;font-size:1.15rem;font-weight:800;margin-top:10px"><span>{html.escape(e["away"])}</span><span style="color:#6be7ff">{html.escape(str(e["away_score"]))}</span></div><div style="display:flex;justify-content:space-between;gap:10px;font-size:1.15rem;font-weight:800;margin-top:8px"><span>{html.escape(e["home"])}</span><span style="color:#6be7ff">{html.escape(str(e["home_score"]))}</span></div></div>',unsafe_allow_html=True)
-            st.write("")
-        st.markdown("### Upcoming / recent matchups")
-        if upcoming:
-            choices={f'{e["away"]} @ {e["home"]} · {e["status"]}':e for e in upcoming}
-            chosen_label=st.selectbox("Choose a matchup",list(choices.keys()))
-            chosen=choices[chosen_label]
-            st.markdown(f'<div class="card"><div class="eyebrow">VIRTUAL MARKET</div><h3>{html.escape(chosen["away"])} @ {html.escape(chosen["home"])}</h3><div class="subtle">{html.escape(chosen["status"])} · Virtual odds: 1.90 / 1.90</div><p>These odds are for the Big Bux game economy only, not real bookmaker prices.</p></div>',unsafe_allow_html=True)
-            with st.form("sports_bet_form"):
-                pick=st.radio("Your pick", [chosen["away"],chosen["home"]],horizontal=True)
-                stake=st.number_input("Virtual Bux stake",min_value=100,max_value=min(1000000,max(100,checking)),value=min(500,max(100,checking)),step=100)
-                st.caption(f"Potential return: {int(stake*1.9):,} BU including your stake.")
-                place=st.form_submit_button("Place virtual Bux pick",type="primary")
-                if place:
+        league_options={
+            "NBA":"basketball_nba",
+            "NFL":"americanfootball_nfl",
+            "UEFA Champions League":"soccer_uefa_champs_league"
+        }
+        @st.cache_data(ttl=21600,show_spinner=False)
+        def fetch_real_odds(sport_key,api_key):
+            url="https://api.the-odds-api.com/v4/sports/"+sport_key+"/odds?regions=us&markets=h2h&oddsFormat=decimal&dateFormat=iso&apiKey="+api_key
+            req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"BigBux-Friends-App/1.0"})
+            try:
+                with urllib.request.urlopen(req,timeout=15) as response:
+                    body=response.read().decode("utf-8")
+                    data=json.loads(body)
+                    remaining=response.headers.get("x-requests-remaining","")
+                    used=response.headers.get("x-requests-used","")
+                return {"events":data if isinstance(data,list) else [],"error":"","remaining":remaining,"used":used,"fetched_at":datetime.now(timezone.utc).isoformat()}
+            except Exception as exc:
+                message=str(exc)
+                try:
+                    if hasattr(exc,"read"):
+                        message=exc.read().decode("utf-8")[:500]
+                except Exception:
+                    pass
+                return {"events":[],"error":message,"remaining":"","used":"","fetched_at":datetime.now(timezone.utc).isoformat()}
+
+        auto_update=st.checkbox("Auto-update all three leagues every 6 hours (free-quota friendly)",value=True,key="odds_auto_6h")
+        if auto_update:
+            st_autorefresh(interval=21600_000,key="bigbux_real_odds_6h")
+        refresh_col,quota_col=st.columns([1,2])
+        with refresh_col:
+            refresh_odds=st.button("↻  Refresh real odds now",type="primary",use_container_width=True)
+        if refresh_odds:
+            fetch_real_odds.clear()
+            st.session_state["bigbux_force_odds_refresh"]=True
+        elif "bigbux_force_odds_refresh" not in st.session_state:
+            st.session_state["bigbux_force_odds_refresh"]=False
+
+        league_tabs=st.tabs(list(league_options.keys()))
+        all_odds={}
+        for tab,(league,sport_key) in zip(league_tabs,league_options.items()):
+            with tab:
+                with st.spinner("Fetching latest bookmaker prices…"):
+                    result=fetch_real_odds(sport_key,odds_api_key)
+                all_odds[league]=result
+                if result["error"]:
+                    st.error("Odds feed error: "+str(result["error"])[:350])
+                    st.caption("Check your API key, remaining quota, and whether this league is currently covered.")
+                    continue
+                events=result["events"]
+                st.caption("Odds snapshot: "+result["fetched_at"][:19].replace("T"," UTC ")+" · Credits remaining this month: "+(result["remaining"] or "not reported"))
+                if not events:
+                    st.info("No games with available bookmaker odds right now. This is normal between league schedules.")
+                    continue
+                event_labels={}
+                for ev in events:
+                    commence=ev.get("commence_time","")
+                    event_labels[ev.get("id","")]=ev.get("away_team","Away")+" @ "+ev.get("home_team","Home")+" · "+commence.replace("T"," ")[:16]+" UTC"
+                selected_event_id=st.selectbox("Game / event",list(event_labels.keys()),format_func=lambda x:event_labels[x],key="real_odds_event_"+sport_key)
+                event=next((x for x in events if x.get("id")==selected_event_id),events[0])
+                home=event.get("home_team","Home")
+                away=event.get("away_team","Away")
+                commence=event.get("commence_time","")
+                st.markdown(f'<div class="card"><div class="eyebrow">REAL MARKET · HEAD TO HEAD</div><h3>{html.escape(away)} @ {html.escape(home)}</h3><div class="subtle">Start: {html.escape(commence.replace("T"," ")[:16])} UTC</div></div>',unsafe_allow_html=True)
+                prices=[]
+                for book in event.get("bookmakers",[]):
+                    market=next((m for m in book.get("markets",[]) if m.get("key")=="h2h"),None)
+                    if not market: continue
+                    for outcome in market.get("outcomes",[]):
+                        try:
+                            price=float(outcome.get("price",0))
+                        except Exception:
+                            continue
+                        if price>1:
+                            prices.append({"book":book.get("title",book.get("key","Bookmaker")),"team":outcome.get("name",""),"price":price,"updated":market.get("last_update","")})
+                if not prices:
+                    st.warning("The event is listed but no head-to-head prices are currently available.")
+                    continue
+                home_prices=[x for x in prices if x["team"]==home]
+                away_prices=[x for x in prices if x["team"]==away]
+                best_home=max(home_prices,key=lambda x:x["price"]) if home_prices else None
+                best_away=max(away_prices,key=lambda x:x["price"]) if away_prices else None
+                best1,best2=st.columns(2)
+                with best1:
+                    st.metric("Best price · "+home, f'{best_home["price"]:.2f}' if best_home else "—",best_home["book"] if best_home else None)
+                with best2:
+                    st.metric("Best price · "+away, f'{best_away["price"]:.2f}' if best_away else "—",best_away["book"] if best_away else None)
+                import pandas as pd
+                st.dataframe(pd.DataFrame([{"Sportsbook":x["book"],"Outcome":x["team"],"Decimal odds":x["price"],"Market updated":x["updated"]} for x in prices]),use_container_width=True,hide_index=True)
+                st.markdown("### Place a virtual Bux pick")
+                pick=st.radio("Choose outcome",[away,home],horizontal=True,key="real_odds_pick_"+sport_key)
+                pick_prices=[x for x in prices if x["team"]==pick]
+                if not pick_prices:
+                    st.warning("No bookmaker price found for that outcome.")
+                    continue
+                pick_prices=sorted(pick_prices,key=lambda x:x["price"],reverse=True)
+                book_labels={f'{x["book"]} · {x["price"]:.2f}':x for x in pick_prices}
+                chosen_price_label=st.selectbox("Bookmaker price",list(book_labels.keys()),key="real_odds_book_"+sport_key)
+                chosen_price=book_labels[chosen_price_label]
+                max_stake=min(1000000,max(100,checking))
+                stake=st.number_input("Virtual Bux stake",min_value=100,max_value=max_stake,value=min(500,max_stake),step=100,key="real_odds_stake_"+sport_key)
+                st.caption(f'Potential total return: {int(stake*chosen_price["price"]):,} BU · Price last updated {chosen_price["updated"] or "not supplied"}')
+                if st.button("Place virtual pick",type="primary",key="real_odds_place_"+sport_key):
                     try:
-                        call_rpc("place_bux_sports_bet",{"p_event_id":chosen["id"],"p_event":chosen["name"],"p_home_team":chosen["home"],"p_away_team":chosen["away"],"p_pick":pick,"p_stake":int(stake),"p_decimal_odds":1.9})
-                        st.success("Virtual pick placed. Stake deducted from checking.")
+                        call_rpc("place_bux_sports_bet",{"p_event_id":str(event.get("id","")),"p_event":league+" · "+away+" @ "+home,"p_home_team":home,"p_away_team":away,"p_pick":pick,"p_stake":int(stake),"p_decimal_odds":float(chosen_price["price"])})
+                        st.success("Virtual ticket placed at "+str(chosen_price["price"])+" decimal odds.")
                         refresh()
-                    except Exception as e: st.error("Pick could not be placed. Check your balance and whether the game is still open.")
-        else: st.caption("No upcoming matchups in this league right now.")
+                    except Exception:
+                        st.error("Pick could not be placed. Check your balance, event status, and database migration.")
+        st.caption("Prices are real bookmaker snapshots supplied by The Odds API, not guaranteed to remain available at placement. The feed is polled every 6 hours by default to protect the free quota; manual refresh uses additional credits.")
+
     try:
         preds=supabase.table("predictions").select("id,created_at,event,pick,points,status,user_id,stake,odds,home_team,away_team,event_id").eq("group_id",group_id).order("created_at",desc=True).limit(50).execute().data
         st.markdown("### Crew tickets")
         if preds:
             names={x["user_id"]:x["display_name"] for x in leaderboard}
             import pandas as pd
-            st.dataframe(pd.DataFrame([{"Player":names.get(x["user_id"],"Player"),"Event":x["event"],"Pick":x["pick"],"Stake":fmt(x.get("stake",0)),"Odds":x.get("odds","—"),"Status":x["status"],"Date":x["created_at"]} for x in preds]),use_container_width=True,hide_index=True)
+            st.dataframe(pd.DataFrame([{"Player":names.get(x["user_id"],"Player"),"Event":x["event"],"Pick":x["pick"],"Stake":fmt(x.get("stake",0)),"Odds":x.get("odds","—"),"Potential return":fmt(int((x.get("stake",0) or 0)*(x.get("odds",1.9) or 1.9))),"Status":x["status"],"Date":x["created_at"]} for x in preds]),use_container_width=True,hide_index=True)
         else: st.caption("No tickets yet.")
         if role=="owner":
             open_tickets=[x for x in preds if x.get("status")=="open" and x.get("home_team") and x.get("away_team")]
