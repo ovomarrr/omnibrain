@@ -415,6 +415,22 @@ elif page == "Sportsbook":
             import pandas as pd
             st.dataframe(pd.DataFrame([{"Player":names.get(x["user_id"],"Player"),"Event":x["event"],"Pick":x["pick"],"Stake":fmt(x.get("stake",0)),"Odds":x.get("odds","—"),"Status":x["status"],"Date":x["created_at"]} for x in preds]),use_container_width=True,hide_index=True)
         else: st.caption("No tickets yet.")
+        if role=="owner":
+            open_tickets=[x for x in preds if x.get("status")=="open" and x.get("home_team") and x.get("away_team")]
+            if open_tickets:
+                st.markdown("### Owner · Settle finished games")
+                ticket_labels={str(x["id"])+" · "+x["event"]+" · "+x["pick"]:x for x in open_tickets}
+                ticket_label=st.selectbox("Open ticket",list(ticket_labels.keys()))
+                ticket=ticket_labels[ticket_label]
+                result_label=st.radio("Final result",["Home team won","Away team won","Void / postponed"],horizontal=True)
+                result_code={"Home team won":"home","Away team won":"away","Void / postponed":"void"}[result_label]
+                st.caption("Home: "+ticket["home_team"]+" · Away: "+ticket["away_team"]+". Verify the final score before settling.")
+                if st.button("Settle ticket",type="primary"):
+                    try:
+                        settled=call_rpc("settle_bux_sports_bet",{"p_prediction_id":int(ticket["id"]),"p_result":result_code})
+                        st.success("Settled: "+str(settled.get("status","complete"))+" · Payout "+fmt(settled.get("payout",0)))
+                        refresh()
+                    except Exception: st.error("Settlement failed. Confirm schema migration and owner access.")
     except Exception: st.caption("Sports tickets will appear after the database migration is applied.")
 
 elif page == "Competition":
