@@ -272,6 +272,10 @@ if page == "Dashboard":
         with col:
             st.markdown(f'<div class="board-tile"><div style="font-size:2rem">{emoji}</div><div style="font-weight:900;letter-spacing:.08em;margin:8px 0">{title}</div><div class="subtle" style="font-size:.84rem">{desc}</div></div>',unsafe_allow_html=True)
             st.button(f"Open {title.title()}",key="board_"+target,use_container_width=True,on_click=navigate_to,args=(target,))
+    settings_col=st.columns(3,gap="medium")[0]
+    with settings_col:
+        st.markdown('<div class="board-tile"><div style="font-size:2rem">⚙️</div><div style="font-weight:900;letter-spacing:.08em;margin:8px 0">GROUP SETTINGS</div><div class="subtle" style="font-size:.84rem">Invite code & club controls</div></div>',unsafe_allow_html=True)
+        st.button("Open Group Settings",key="board_group_settings",use_container_width=True,on_click=navigate_to,args=("Group settings",))
     st.write("")
     m1,m2,m3=st.columns(3)
     m1.metric("Crew members",len(leaderboard))
